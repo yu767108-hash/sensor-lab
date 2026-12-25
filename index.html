@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SensorLab · 传感器与检测技术交互工作台</title>
+  <style>
+    /* =====================================================================
+       SensorLab — Precision Engineering Workbench (100% Original Design)
+       ===================================================================== */
+    :root {
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --rail-w: 264px;
+      --top-h: 58px;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 6px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #eef1f6;
+      --bg-scope: #0d131f;
+      --scope-grid: rgba(148, 163, 184, 0.14);
+      --scope-axis: rgba(203, 213, 225, 0.45);
+      --scope-text: #94a3b8;
+      --border: #dde3ec;
+      --border-strong: #c2cbd8;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --blue: #0284c7;
+      --blue-soft: rgba(2, 132, 199, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --coral: #e11d48;
+      --coral-soft: rgba(225, 29, 72, 0.10);
+      --cyan: #0891b2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px -14px rgba(15, 23, 42, 0.16);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --bg-panel: #111827;
+      --bg-subtle: #1a2335;
+      --bg-scope: #070b12;
+      --scope-grid: rgba(148, 163, 184, 0.12);
+      --scope-axis: rgba(203, 213, 225, 0.42);
+      --scope-text: #94a3b8;
+      --border: #233046;
+      --border-strong: #374a69;
+      --ink: #f1f5f9;
+      --ink-2: #cbd5e1;
+      --muted: #8b9bb4;
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.15);
+      --cyan: #22d3ee;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--sans); font-size: 14.5px; line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    sub, sup { font-size: 0.72em; line-height: 0; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    /* ===== App Shell ===== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Engineering Rail */
+    aside.rail {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--rail-w);
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+      transition: transform 0.25s var(--ease);
+    }
+    @media (max-width: 959px) {
+      aside.rail { transform: translateX(-100%); box-shadow: var(--shadow-md); }
+      aside.rail.open { transform: translateX(0); }
+    }
+    .rail-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 55;
+      background: rgba(9, 13, 22, 0.52); backdrop-filter: blur(2px);
+    }
+    .rail-backdrop.open { display: block; }
+
+    .rail__brand {
+      height: var(--top-h);
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
+    }
+    .logo-chip {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+      color: #fff; font-family: var(--mono); font-weight: 800; font-size: 13px;
+      display: flex; align-items: center; justify-content: center;
+      letter-spacing: -0.5px;
+    }
+    .brand-txt { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-txt strong { font-size: 14.5px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand-txt span { font-size: 11px; font-family: var(--mono); color: var(--muted); }
+
+    .rail__body {
+      flex: 1; overflow-y: auto; padding: 14px 12px 18px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .rail-sec-lbl {
+      font-size: 11px; font-family: var(--mono); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.9px;
+      color: var(--muted); padding: 0 8px 6px;
+    }
+    .nav-stack { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item {
+      width: 100%; border: none; background: transparent;
+      padding: 9px 10px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left; cursor: pointer; color: var(--ink-2); font-weight: 500; font-size: 13.5px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .nav-item:hover { background: var(--bg-subtle); color: var(--ink); }
+    .nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+    .nav-item__l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-item__l span.lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-pill {
+      font-family: var(--mono); font-size: 11px; padding: 1px 6px;
+      border-radius: 99px; background: var(--bg-subtle); color: var(--muted); flex-shrink: 0;
+    }
+    .nav-item.active .nav-pill { background: var(--blue); color: #fff; }
+    .ch-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0;
+    }
+    .ch-dot.done { background: var(--emerald); }
+    .ch-dot.partial { background: var(--amber); }
+
+    .rail__foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .meter-row { display: flex; justify-content: space-between; font-size: 12px; font-family: var(--mono); }
+    .meter-track { height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--emerald)); transition: width 0.3s var(--ease); }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column;
+    }
+    @media (min-width: 960px) { .workspace { margin-left: var(--rail-w); } }
+
+    header.cmdbar {
+      position: sticky; top: 0; z-index: 40;
+      height: var(--top-h);
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cmdbar__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .menu-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-subtle); cursor: pointer;
+    }
+    @media (min-width: 960px) { .menu-btn { display: none; } }
+    .crumb { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .crumb span { color: var(--muted); font-weight: 500; font-size: 13px; margin-left: 8px; }
+    @media (max-width: 640px) { .crumb span { display: none; } }
+
+    .cmdbar__right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-panel);
+      color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--ink-2); }
+    .btn--blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn--blue:hover { filter: brightness(1.08); }
+    .btn--emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .btn--coral { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .btn--soft-blue { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
+    .btn--soft-coral { background: var(--coral-soft); border-color: transparent; color: var(--coral); }
+    .btn--soft-emerald { background: var(--emerald-soft); border-color: transparent; color: var(--emerald); }
+    .btn--sm { height: 29px; padding: 0 10px; font-size: 12px; }
+    .kbd {
+      font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--muted);
+    }
+
+    /* Stage Views */
+    .stage { padding: 20px 18px 56px; max-width: 1360px; width: 100%; margin: 0 auto; }
+    @media (min-width: 768px) { .stage { padding: 24px 28px 64px; } }
+    .view { display: none; animation: fadeSlide 0.2s var(--ease); }
+    .view.active { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== VIEW 1: 6-INSTRUMENT PHYSICS LAB ===== */
+    .lab-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 760px) { .lab-switcher { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1200px) { .lab-switcher { grid-template-columns: repeat(6, 1fr); } }
+    .inst-card {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      border-radius: var(--r-md);
+      padding: 11px 12px;
+      text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+      transition: all 0.16s ease;
+    }
+    .inst-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .inst-card.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+    .inst-card__ch { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--blue); }
+    .inst-card__name { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+
+    .bench {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .bench__head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg-subtle);
+    }
+    .bench__title { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .led {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald); display: inline-block;
+    }
+    .bench__body {
+      padding: 18px;
+      display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start;
+    }
+    @media (min-width: 980px) { .bench__body { grid-template-columns: 320px minmax(0, 1fr); } }
+    .bench__body--split { grid-template-columns: 1fr; }
+    @media (min-width: 920px) { .bench__body--split { grid-template-columns: 1fr 1fr; } }
+
+    .ctrl-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 13px;
+    }
+    .knob { display: flex; flex-direction: column; gap: 5px; }
+    .knob__row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+    .knob__val { font-family: var(--mono); font-weight: 700; color: var(--blue); font-size: 13px; }
+    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .seg--2 { grid-template-columns: repeat(2, 1fr); }
+    .seg button {
+      height: 30px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--bg-panel); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .seg button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .telemetry {
+      background: var(--bg-scope);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+    .telemetry .g { color: #34d399; font-weight: 700; }
+    .telemetry .r { color: #fb7185; font-weight: 700; }
+    .telemetry .y { color: #fbbf24; font-weight: 700; }
+    .telemetry .c { color: #38bdf8; font-weight: 700; }
+
+    .scope-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) { .scope-grid--2 { grid-template-columns: 1fr 1fr; } }
+    .scope-box {
+      background: var(--bg-scope);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--r-md);
+      padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .scope-box__bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11.5px; color: #cbd5e1;
+    }
+    .scope-box__bar span.hint { color: #64748b; font-size: 11px; }
+    canvas.scope { width: 100%; height: 270px; display: block; border-radius: 6px; }
+    canvas.scope--tall { height: 320px; }
+
+    .sim-pane { display: none; }
+    .sim-pane.active { display: block; }
+
+    /* ===== VIEW 2: FOCUSED CHAPTER DECK ===== */
+    .ch-deck-grid {
+      display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start;
+    }
+    @media (min-width: 1120px) { .ch-deck-grid { grid-template-columns: minmax(0, 1.45fr) 370px; } }
+    .ch-banner {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 18px 20px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .ch-banner__code { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--blue); }
+    .ch-banner__h1 { margin: 2px 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -0.3px; }
+    .ch-banner__sub { font-size: 13px; color: var(--muted); }
+
+    .k-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+      transition: border-color 0.16s ease;
+    }
+    .k-card.mastered { border-left: 4px solid var(--emerald); }
+    .k-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .k-badge {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px;
+      border-radius: 5px; background: var(--blue-soft); color: var(--blue);
+    }
+    .k-badge--f { background: var(--amber-soft); color: var(--amber); }
+    .k-card__title { margin: 4px 0 0; font-size: 15.5px; font-weight: 700; }
+    .k-ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; color: var(--ink-2); }
+    .k-ul li { line-height: 1.75; }
+
+    /* Cloze Blanks */
+    .cloze {
+      display: inline; padding: 1px 6px; border-radius: 4px; font-weight: 700;
+      background: var(--amber-soft); color: var(--ink);
+      border-bottom: 1.5px solid var(--amber);
+      transition: all 0.18s ease;
+    }
+    body.cloze-on .cloze:not(.rev) {
+      color: transparent !important;
+      background: var(--coral-soft);
+      border-bottom: 2px dashed var(--coral);
+      box-shadow: inset 0 0 0 1px var(--coral);
+      cursor: pointer; user-select: none;
+    }
+    body.cloze-on .cloze.rev {
+      color: var(--emerald); background: var(--emerald-soft);
+      border-bottom-color: var(--emerald); cursor: pointer;
+    }
+
+    /* Right Sticky Pinboard in Chapter View */
+    .pinboard {
+      position: sticky; top: calc(var(--top-h) + 18px);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .pin-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 14px 16px;
+    }
+    .pin-card__h {
+      font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .f-row {
+      padding: 8px 10px; border-radius: 7px; background: var(--bg);
+      border: 1px solid var(--border); margin-bottom: 7px;
+    }
+    .f-row__k { font-size: 11.5px; color: var(--muted); }
+    .f-row__v { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--blue); margin-top: 2px; }
+
+    .mini-q-stem { font-weight: 600; font-size: 13.5px; margin-bottom: 9px; line-height: 1.55; }
+    .mini-opt {
+      width: 100%; text-align: left; padding: 7px 10px; margin-bottom: 5px;
+      border-radius: 7px; border: 1px solid var(--border); background: var(--bg);
+      font-size: 12.5px; cursor: pointer; transition: all 0.12s ease;
+    }
+    .mini-opt:hover { border-color: var(--blue); }
+    .mini-opt.ok { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); font-weight: 700; }
+    .mini-opt.bad { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); }
+    .mini-exp {
+      margin-top: 8px; padding: 8px 10px; border-radius: 7px; background: var(--bg-subtle);
+      font-size: 12.5px; color: var(--ink-2); line-height: 1.6;
+    }
+
+    /* ===== VIEW 3: FLASHCARD ARENA ===== */
+    .arena-wrap { max-width: 780px; margin: 0 auto; }
+    .arena-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      height: 32px; padding: 0 12px; border-radius: 99px;
+      border: 1px solid var(--border-strong); background: var(--bg-panel);
+      font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--ink-2);
+    }
+    .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .flashcard {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      min-height: 360px;
+      padding: 28px 28px 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      cursor: pointer;
+    }
+    .fc-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .fc-q { font-size: 19px; font-weight: 700; line-height: 1.55; color: var(--ink); }
+    .fc-a-box {
+      border-top: 1px dashed var(--border-strong);
+      padding-top: 18px;
+      white-space: pre-line;
+      font-size: 14.5px; line-height: 1.8; color: var(--ink-2);
+    }
+    .fc-a-box.masked {
+      display: flex; align-items: center; justify-content: center; min-height: 110px;
+      background: var(--bg-subtle); border-radius: 10px; border: 1px dashed var(--border-strong);
+      color: var(--muted); font-weight: 600;
+    }
+    .arena-actions {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* ===== VIEW 4: 155 QUESTION DIAGNOSTIC BANK ===== */
+    .diag-bars {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 18px;
+    }
+    @media (min-width: 820px) { .diag-bars { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1200px) { .diag-bars { grid-template-columns: repeat(8, 1fr); } }
+    .diag-cell {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; cursor: pointer; text-align: left;
+    }
+    .diag-cell.active { border-color: var(--blue); background: var(--blue-soft); }
+    .diag-cell__ch { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 700; }
+    .diag-cell__n { font-size: 13px; font-weight: 700; margin: 2px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .diag-cell__m { font-family: var(--mono); font-size: 11.5px; color: var(--emerald); }
+
+    .bank-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px;
+    }
+    .bank-search {
+      flex: 1 1 240px; height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-panel); font-size: 13.5px;
+    }
+    .q-row {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 16px 18px; margin-bottom: 10px;
+    }
+    .q-row__meta { display: flex; gap: 8px; align-items: center; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+    .q-row__opts { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 10px; }
+    @media (min-width: 720px) { .q-row__opts { grid-template-columns: 1fr 1fr; } }
+
+    /* ===== Global Ctrl+K Command Palette ===== */
+    .palette-mask {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(9, 13, 22, 0.56); backdrop-filter: blur(4px);
+      align-items: flex-start; justify-content: center; padding-top: 10vh;
+    }
+    .palette-mask.open { display: flex; }
+    .palette {
+      width: min(660px, calc(100% - 28px));
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: var(--r-lg); box-shadow: var(--shadow-md); overflow: hidden;
+    }
+    .palette__input {
+      width: 100%; height: 50px; padding: 0 18px; border: none; border-bottom: 1px solid var(--border);
+      background: transparent; font-size: 15px; outline: none;
+    }
+    .palette__list { max-height: 56vh; overflow-y: auto; padding: 8px; }
+    .pal-hit {
+      width: 100%; border: none; background: transparent; padding: 10px 12px;
+      border-radius: 8px; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .pal-hit:hover { background: var(--bg-subtle); }
+    .pal-hit__t { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+    .pal-hit__s { font-size: 12px; color: var(--muted); }
+
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 120;
+      background: var(--ink); color: var(--bg-panel);
+      padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s var(--ease);
+    }
+    .toast.show { opacity: 0.96; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="rail-backdrop" id="rail-backdrop"></div>
+
+  <div class="shell">
+    <!-- Left Fixed Workbench Rail -->
+    <aside class="rail" id="rail" aria-label="工作台导航栏">
+      <div class="rail__brand">
+        <div class="logo-chip">SL</div>
+        <div class="brand-txt">
+          <strong>SensorLab 工作台</strong>
+          <span>第四版 · 8章 · 155题</span>
+        </div>
+      </div>
+
+      <div class="rail__body">
+        <div>
+          <div class="rail-sec-lbl">工作台模式</div>
+          <div class="nav-stack" id="mode-nav">
+            <button type="button" class="nav-item active" data-view="lab">
+              <span class="nav-item__l"><span>📡</span><span class="lbl">物理仿真实验室</span></span>
+              <span class="nav-pill">6 台</span>
+            </button>
+            <button type="button" class="nav-item" data-view="chapter">
+              <span class="nav-item__l"><span>📘</span><span class="lbl">分章精读与挖空</span></span>
+              <span class="nav-pill">8 章</span>
+            </button>
+            <button type="button" class="nav-item" data-view="flashcards">
+              <span class="nav-item__l"><span>🃏</span><span class="lbl">闪卡主动回忆</span></span>
+              <span class="nav-pill" id="pill-fc">73 张</span>
+            </button>
+            <button type="button" class="nav-item" data-view="bank">
+              <span class="nav-item__l"><span>⚡</span><span class="lbl">155 题诊断题库</span></span>
+              <span class="nav-pill" id="pill-bank">0/155</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="rail-sec-lbl">分章直达（点击精读）</div>
+          <div class="nav-stack" id="chapter-nav"></div>
+        </div>
+      </div>
+
+      <div class="rail__foot">
+        <div class="meter-row"><span>总考点掌握率</span><strong id="rail-pct">0%</strong></div>
+        <div class="meter-track"><div class="meter-fill" id="rail-bar"></div></div>
+        <div class="meter-row" style="color:var(--muted);">
+          <span id="rail-cards">卡片 0/25</span>
+          <span id="rail-qs">刷题 0/155</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Workspace -->
+    <div class="workspace">
+      <header class="cmdbar">
+        <div class="cmdbar__left">
+          <button type="button" class="menu-btn" id="btn-menu" aria-label="打开菜单">☰</button>
+          <div class="crumb" id="crumb-title">物理仿真实验室 <span>实时拖动参数，直观吃透 6 大高频核心机理</span></div>
+        </div>
+        <div class="cmdbar__right">
+          <button type="button" class="btn" id="btn-open-pal" title="快捷键 Ctrl+K">
+            <span>🔍 全局检索</span><span class="kbd">Ctrl K</span>
+          </button>
+          <button type="button" class="btn btn--soft-coral" id="btn-cloze" title="快捷键 M">
+            <span id="cloze-lbl">挖空模式</span><span class="kbd">M</span>
+          </button>
+          <button type="button" class="btn" id="btn-theme" title="切换实验室亮色 / 示波器暗黑">🌓</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <!-- ==================== VIEW 1: 6-INSTRUMENT LAB ==================== -->
+        <section class="view active" id="view-lab">
+          <div class="lab-switcher" id="lab-switcher">
+            <button type="button" class="inst-card active" data-sim="dynamic">
+              <span class="inst-card__ch">CH 02 · 动态特性</span>
+              <span class="inst-card__name">二阶阻尼与幅频分析仪</span>
+            </button>
+            <button type="button" class="inst-card" data-sim="bridge">
+              <span class="inst-card__ch">CH 03 · 电阻应变</span>
+              <span class="inst-card__name">惠斯通电桥电路与非线性</span>
+            </button>
+            <button type="button" class="inst-card" data-sim="diff">
+              <span class="inst-card__ch">CH 04–05 · 电感/电容</span>
+              <span class="inst-card__name">单极 vs 差动结构线性化</span>
+            </button>
+            <button type="button" class="inst-card" data-sim="piezo">
+              <span class="inst-card__ch">CH 06 · 压电传感</span>
+              <span class="inst-card__name">电荷泄漏与电荷放大器</span>
+            </button>
+            <button type="button" class="inst-card" data-sim="hall">
+              <span class="inst-card__ch">CH 07 · 磁敏霍尔</span>
+              <span class="inst-card__name">载流子洛伦兹偏转实验</span>
+            </button>
+            <button type="button" class="inst-card" data-sim="eddy-moire">
+              <span class="inst-card__ch">CH 04 & 08 · 涡流/光栅</span>
+              <span class="inst-card__name">趋肤深度 & 莫尔条纹</span>
+            </button>
+          </div>
+
+          <!-- Instrument 1: Second-order dynamic -->
+          <div class="sim-pane active" id="sim-dynamic">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>二阶传感器动态响应分析仪 · H(s) = ωn² / (s² + 2ζωns + ωn²)</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="2">去精读第二章 →</button>
+              </div>
+              <div class="bench__body">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>阻尼比 ζ</span><span class="knob__val" id="v-zeta">0.707</span></div>
+                    <input type="range" id="sl-zeta" min="0.10" max="2.00" step="0.001" value="0.707" />
+                    <div class="preset-bar">
+                      <button type="button" class="btn btn--sm" data-zeta="0.2">0.2 欠阻尼</button>
+                      <button type="button" class="btn btn--sm btn--soft-blue" data-zeta="0.707">0.707 最佳</button>
+                      <button type="button" class="btn btn--sm" data-zeta="1.0">1.0 临界</button>
+                      <button type="button" class="btn btn--sm" data-zeta="1.6">1.6 过阻尼</button>
+                    </div>
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>传感器固有频率 fn</span><span class="knob__val" id="v-fn">200 Hz</span></div>
+                    <input type="range" id="sl-fn" min="50" max="500" step="10" value="200" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>被测信号最高频率 f</span><span class="knob__val" id="v-fsig">30 Hz</span></div>
+                    <input type="range" id="sl-fsig" min="5" max="260" step="5" value="30" />
+                  </div>
+                  <div class="telemetry" id="ro-dynamic"></div>
+                </div>
+                <div class="scope-grid scope-grid--2">
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>CH1 · 单位阶跃响应 y(t)</span><span class="hint">虚线 = 稳态 1.0</span></div>
+                    <canvas class="scope" id="cv-step"></canvas>
+                  </div>
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>CH2 · 幅频特性 A(f/fn)</span><span class="hint">绿线 = 0.707 参考 ｜ 红点 = 工作点</span></div>
+                    <canvas class="scope" id="cv-bode"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrument 2: Wheatstone Bridge -->
+          <div class="sim-pane" id="sim-bridge">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>惠斯通电桥实测台 · 单臂 / 半桥 / 全桥（1 : 2 : 4）</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="3">去精读第三章 →</button>
+              </div>
+              <div class="bench__body">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>桥路接法</span><span class="knob__val" id="v-bmode">全桥差动 4×</span></div>
+                    <div class="seg">
+                      <button type="button" data-bmode="quarter">单臂 1×</button>
+                      <button type="button" data-bmode="half">半桥 2×</button>
+                      <button type="button" class="active" data-bmode="full">全桥 4×</button>
+                    </div>
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>供桥电压 U</span><span class="knob__val" id="v-bu">5.0 V</span></div>
+                    <input type="range" id="sl-bu" min="1" max="12" step="0.5" value="5" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>电阻相对变化 ΔR / R</span><span class="knob__val" id="v-bdr">12.0%</span></div>
+                    <input type="range" id="sl-bdr" min="0.5" max="30" step="0.5" value="12" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>应变片类型</span><span class="knob__val" id="v-bk">金属 K=2</span></div>
+                    <div class="seg seg--2">
+                      <button type="button" class="active" data-bk="2">金属片 K=2</button>
+                      <button type="button" data-bk="120">半导体 K=120</button>
+                    </div>
+                  </div>
+                  <div class="telemetry" id="ro-bridge"></div>
+                </div>
+                <div class="scope-grid scope-grid--2">
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>桥路拓扑示意</span><span class="hint">红=+ΔR(拉) ｜ 青=−ΔR(压) ｜ 灰=固定R</span></div>
+                    <canvas class="scope" id="cv-bschem"></canvas>
+                  </div>
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>输出特性曲线 Uo(ΔR/R)</span><span class="hint">虚线 = 单臂线性近似</span></div>
+                    <canvas class="scope" id="cv-bridge"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrument 3: Differential Gap -->
+          <div class="sim-pane" id="sim-diff">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>变隙电感 & 变极距电容 · 差动线性化与运放电路</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="5">去精读第五章 →</button>
+              </div>
+              <div class="bench__body">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>传感模型</span><span class="knob__val" id="v-dmode">变极距电容</span></div>
+                    <div class="seg">
+                      <button type="button" data-dmode="ind">变隙自感</button>
+                      <button type="button" class="active" data-dmode="cap">变极距电容</button>
+                      <button type="button" data-dmode="opamp">电容运放</button>
+                    </div>
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>相对位移 Δx / d0</span><span class="knob__val" id="v-dx">+25%</span></div>
+                    <input type="range" id="sl-dx" min="-45" max="45" step="1" value="25" />
+                  </div>
+                  <div class="telemetry" id="ro-diff"></div>
+                </div>
+                <div class="scope-grid scope-grid--2">
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>差动结构间隙实时示意</span><span class="hint">动极板/衔铁左右偏移</span></div>
+                    <canvas class="scope" id="cv-dmech"></canvas>
+                  </div>
+                  <div class="scope-box">
+                    <div class="scope-box__bar"><span>单极双曲线 vs 差动线性化</span><span class="hint">红=单极 ｜ 绿=差动 ｜ 青=运放</span></div>
+                    <canvas class="scope" id="cv-diff"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrument 4: Piezoelectric Charge Leakage & Charge Amp (NEW!) -->
+          <div class="sim-pane" id="sim-piezo">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>压电传感器电荷泄漏 & 电荷放大器 vs 电压放大器</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="6">去精读第六章 →</button>
+              </div>
+              <div class="bench__body">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>输入外力形式</span><span class="knob__val" id="v-pforce">恒定静态力</span></div>
+                    <div class="seg seg--2">
+                      <button type="button" class="active" data-pforce="step">恒定静态阶跃力</button>
+                      <button type="button" data-pforce="sine">动态正弦振动力</button>
+                    </div>
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>连接电缆长度（决定 Cc）</span><span class="knob__val" id="v-pcable">5 m (500 pF)</span></div>
+                    <input type="range" id="sl-pcable" min="1" max="30" step="1" value="5" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>回路泄漏时间常数 τ</span><span class="knob__val" id="v-ptau">1.2 s</span></div>
+                    <input type="range" id="sl-ptau" min="0.2" max="5.0" step="0.1" value="1.2" />
+                  </div>
+                  <div class="telemetry" id="ro-piezo"></div>
+                </div>
+                <div class="scope-box">
+                  <div class="scope-box__bar">
+                    <span>示波器双通道对比：绿线 = 电荷放大器 Uo=−q/Cf ｜ 橙线 = 电压放大器（受电缆电容衰减）</span>
+                    <span class="hint">灰虚线 = 施加外力 F(t)</span>
+                  </div>
+                  <canvas class="scope scope--tall" id="cv-piezo"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrument 5: Hall Effect Carrier Deflection (NEW!) -->
+          <div class="sim-pane" id="sim-hall">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>霍尔效应载流子洛伦兹偏转实验 · UH = KH·I·B = IB / (ned)</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="7">去精读第七章 →</button>
+              </div>
+              <div class="bench__body">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>控制电流 I</span><span class="knob__val" id="v-hi">4.0 mA</span></div>
+                    <input type="range" id="sl-hi" min="1" max="10" step="0.5" value="4" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>磁感应强度 B（可反向！）</span><span class="knob__val" id="v-hb">+0.40 T</span></div>
+                    <input type="range" id="sl-hb" min="-1.0" max="1.0" step="0.05" value="0.4" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>薄片厚度 d</span><span class="knob__val" id="v-hd">0.20 mm</span></div>
+                    <input type="range" id="sl-hd" min="0.05" max="1.00" step="0.05" value="0.2" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>材料选择（载流子浓度 n）</span><span class="knob__val" id="v-hmat">N 型半导体</span></div>
+                    <div class="seg seg--2">
+                      <button type="button" class="active" data-hmat="semi">N型半导体 InAs</button>
+                      <button type="button" data-hmat="metal">金属铜（n 极高）</button>
+                    </div>
+                  </div>
+                  <div class="telemetry" id="ro-hall"></div>
+                </div>
+                <div class="scope-box">
+                  <div class="scope-box__bar">
+                    <span>霍尔薄片俯视图 · 电子受洛伦兹力偏转积累形成霍尔电势 UH</span>
+                    <span class="hint">拖动 B 变号可见 UH 极性反转</span>
+                  </div>
+                  <canvas class="scope scope--tall" id="cv-hall"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instrument 6: Eddy Current & Moire -->
+          <div class="sim-pane" id="sim-eddy-moire">
+            <div class="bench">
+              <div class="bench__head">
+                <h2 class="bench__title"><span class="led"></span>电涡流趋肤深度 h ∝ 1/√f & 光栅莫尔条纹光学放大 B = W / θ</h2>
+                <button type="button" class="btn btn--sm btn--soft-blue js-go-ch" data-ch="8">去精读第八章 →</button>
+              </div>
+              <div class="bench__body bench__body--split">
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>电涡流激励频率 f</span><span class="knob__val" id="v-efreq">500 kHz</span></div>
+                    <input type="range" id="sl-efreq" min="0" max="100" step="1" value="68" />
+                    <div class="seg">
+                      <button type="button" data-emat="al">铝 μr=1</button>
+                      <button type="button" class="active" data-emat="cu">铜 μr=1</button>
+                      <button type="button" data-emat="steel">钢 μr=100</button>
+                    </div>
+                  </div>
+                  <div class="scope-box"><canvas class="scope" id="cv-eddy"></canvas></div>
+                  <div class="telemetry" id="ro-eddy"></div>
+                </div>
+
+                <div class="ctrl-panel">
+                  <div class="knob">
+                    <div class="knob__row"><span>光栅刻线夹角 θ（调小看条纹放大）</span><span class="knob__val" id="v-mtheta">3.0°</span></div>
+                    <input type="range" id="sl-mtheta" min="0.8" max="12" step="0.2" value="3.0" />
+                  </div>
+                  <div class="knob">
+                    <div class="knob__row"><span>主光栅水平位移 x</span><span class="knob__val" id="v-mx">0.00 W</span></div>
+                    <input type="range" id="sl-mx" min="0" max="4" step="0.05" value="0" />
+                  </div>
+                  <div class="scope-box"><canvas class="scope" id="cv-moire"></canvas></div>
+                  <div class="telemetry" id="ro-moire"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: FOCUSED CHAPTER DECK ==================== -->
+        <section class="view" id="view-chapter">
+          <div id="chapter-deck-mount"></div>
+        </section>
+
+        <!-- ==================== VIEW 3: FLASHCARD ARENA ==================== -->
+        <section class="view" id="view-flashcards">
+          <div class="arena-wrap">
+            <div class="arena-bar">
+              <div class="filter-pills" id="fc-cat-pills">
+                <button type="button" class="pill active" data-fccat="all">全部 (73)</button>
+                <button type="button" class="pill" data-fccat="short">15 道简答</button>
+                <button type="button" class="pill" data-fccat="formula">10 组公式</button>
+                <button type="button" class="pill" data-fccat="trap">8 大易混</button>
+                <button type="button" class="pill" data-fccat="fill">40 道填空</button>
+                <button type="button" class="pill" data-fccat="weak">仅刷生疏</button>
+              </div>
+              <button type="button" class="btn btn--sm" id="btn-fc-shuffle">🔀 打乱顺序</button>
+            </div>
+            <div id="fc-stage"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: 155 QUESTION BANK ==================== -->
+        <section class="view" id="view-bank">
+          <div class="diag-bars" id="diag-bars"></div>
+          <div class="bank-toolbar">
+            <input type="text" class="bank-search" id="bank-search" placeholder="筛选题干、选项或解析关键词…" />
+            <div class="filter-pills" id="bank-type-pills">
+              <button type="button" class="pill active" data-bt="all">全部题型</button>
+              <button type="button" class="pill" data-bt="mcq">单选</button>
+              <button type="button" class="pill" data-bt="fill">填空</button>
+              <button type="button" class="pill" data-bt="short">简答</button>
+              <button type="button" class="pill" data-bt="wrong">只看错题</button>
+            </div>
+          </div>
+          <div id="bank-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+  <div class="palette-mask" id="pal-mask">
+    <div class="palette" role="dialog" aria-label="全局检索面板">
+      <input type="text" class="palette__input" id="pal-input" placeholder="输入关键词直达仿真、知识点或 155 道原题（如：0.707、全桥、电荷、霍尔、莫尔…）" />
+      <div class="palette__list" id="pal-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DATA = {"chapters": [{"id": 1, "code": "CH 01", "title": "概述", "subtitle": "国标定义 · 四大组成 · 分类与命名 · 发展趋势", "simId": null, "formulas": [["国标命名通式", "被测量 + 转换原理 + 传感器"], ["能量关系分类", "能量转换型（有源/自发电） vs 能量控制型（无源/需供电）"]], "cards": [{"id": "k-1-1", "tag": "定义与组成", "isFormula": false, "title": "国标定义、系统地位与四大组成", "bullets": ["国标定义（GB/T 7665—2005）：能感受被测量并按一定规律转换成{{可用输出信号}}（目前大多为{{电信号}}）的器件或装置。", "系统地位：自动检测系统的{{最前端输入环节}}，决定整个系统的精度与可靠性。", "四大组成：{{敏感元件}}（直接感受被测量，多输出非电量）→ {{转换元件}}（转电参量）→ {{基本转换电路}}（转便于传输的电信号）+ 辅助电源。", "合二为一特例：{{热电偶、压电元件、光电池}}的敏感元件与转换元件合为一体。"]}, {"id": "k-1-2", "tag": "高频分类", "isFormula": false, "title": "传感器四大分类与命名规则", "bullets": ["按{{被测量（用途）}}：位移、力、温度、加速度、湿度等；按{{工作原理}}（教材分章依据）：电阻、电感、电容、压电等。", "能量转换型（{{发电型 / 自源型 / 有源型}}）：无需外供电，代表为{{压电式、热电式、光电池}}。", "能量控制型（{{参量型 / 他源型 / 无源型}}）：需外接辅助电源，代表为{{电阻式、电感式、电容式}}。", "命名规则：{{被测量 + 转换原理 + 传感器}}（如「电阻应变式称重传感器」中「称重」是被测量，「电阻应变」是转换原理）。"]}, {"id": "k-1-3", "tag": "发展趋势", "isFormula": false, "title": "现代传感器技术演进方向", "bullets": ["基础创新：新材料、新工艺、新原理。", "六大方向：{{微型化（MEMS）、集成化、智能化、网络化、无线化、数字化}}（反例：大体积、单一功能化）。", "智能传感器：传感单元 + 微处理器，具备{{自校准、自补偿、自诊断、数字通信}}能力。"]}]}, {"id": 2, "code": "CH 02", "title": "传感器的基本特性", "subtitle": "静态 6 大指标 · 阶跃与频率响应 · 一阶 τ 与二阶 ζ", "simId": "dynamic", "formulas": [["灵敏度", "S = Δy / Δx"], ["线性度", "γL = ±ΔLmax / YFS × 100%"], ["迟滞误差", "γH = ±ΔHmax / YFS × 100%"], ["一阶传函", "H(s) = 1 / (τs + 1)"], ["二阶传函", "H(s) = ωn² / (s² + 2ζωns + ωn²)，ζ ≈ 0.707"]], "cards": [{"id": "k-2-1", "tag": "静态指标", "isFormula": true, "title": "灵敏度、线性度与迟滞", "bullets": ["静态特性：被测量处于{{稳定状态}}（不随时间变或变化极缓）时输出与输入的关系，经静态标定获得。", "灵敏度：稳态输出增量与输入增量之比 {{S = Δy / Δx}}（拟合直线斜率；过高会导致{{量程变窄、稳定性变差}}）。", "线性度：校准曲线与拟合直线最大偏差与满量程之比 {{γL = ±ΔLmax / YFS × 100%}}，{{最小二乘法}}拟合线性度最好。", "迟滞（回差）：正行程与反行程曲线{{不重合}}程度，{{γH = ±ΔHmax / YFS × 100%}}，源于{{弹性滞后、磁滞、内摩擦}}与机械间隙。"]}, {"id": "k-2-2", "tag": "误差与稳定", "isFormula": false, "title": "重复性、分辨率、阈值与漂移", "bullets": ["重复性：相同工作条件下按{{同一方向}}全量程多次测量输出不一致程度，衡量{{随机误差}}。", "分辨率 vs 阈值：{{分辨率（分辨力）}}为能检出的最小输入变化量（区分灵敏度）；{{阈值}}为最小可检出输入量。", "漂移：零输入时输出随时间缓慢变化称{{零点漂移（零漂）}}；环境温度变化引起称{{温度漂移（温漂）}}。"]}, {"id": "k-2-3", "tag": "动态特性", "isFormula": true, "title": "一阶与二阶传感器动态响应", "bullets": ["描述方法：时域{{阶跃响应}}（上升时间、响应时间、超调量）与频域{{频率响应}}（幅频、相频、频带宽度）。", "一阶系统：{{H(s) = 1 / (τs + 1)}}，核心参数{{时间常数 τ}}；{{τ 越小响应越快、动态误差越小}}（例：热电偶）。", "二阶系统：{{H(s) = ωn² / (s² + 2ζωns + ωn²)}}，核心参数{{固有频率 ωn 与阻尼比 ζ}}（例：压电加速度计）。", "工程设计准则：最佳阻尼比 {{ζ = 0.6～0.7（常取 0.707）}}；固有频率须{{远高于被测信号最高频率（5～10 倍以上）}}。"]}]}, {"id": 3, "code": "CH 03", "title": "电阻式传感器", "subtitle": "核心大章（38题）· 应变/压阻 · 惠斯通电桥 · 温度补偿", "simId": "bridge", "formulas": [["灵敏系数", "K = (ΔR/R)/ε = (1 + 2μ) + (Δρ/ρ)/ε"], ["电桥平衡", "R1R3 = R2R4"], ["电桥输出", "单臂 U·ΔR/(4R) : 半桥 U·ΔR/(2R) : 全桥 U·ΔR/R = 1:2:4"], ["单臂非线性", "γ ≈ ΔR / (2R)"]], "cards": [{"id": "k-3-1", "tag": "物理机理", "isFormula": true, "title": "金属应变效应 vs 半导体压阻效应", "bullets": ["应变效应：金属丝 R = ρL / A 受拉时 L↑、A↓，{{电阻值增大}}；受压相反。", "灵敏系数：单位应变引起的电阻相对变化 {{K = (ΔR/R)/ε = (1 + 2μ) + (Δρ/ρ)/ε}}。", "金属应变片：以{{几何尺寸变化（1 + 2μ）}}为主，{{K ≈ 2}}，线性好、温稳好、精度高。", "半导体应变片：基于{{压阻效应}}（电阻率随应力剧变），{{K ≈ 100～200}}（大 {{50～100 倍}}），但温稳差、非线性大。"]}, {"id": "k-3-2", "tag": "结构与参数", "isFormula": false, "title": "应变片结构、箔式优势与工作参数", "bullets": ["组成：敏感栅、{{基底}}（固定敏感栅、绝缘并传递应变）、盖层、粘结剂、引线；敏感栅常用{{康铜}}、镍铬合金。", "常用标准阻值：{{120 Ω 和 350 Ω}}；{{箔式应变片}}散热好、允许大电流、蠕变滞后小、横向效应小、便于量产。", "横向效应：圆弧段感受横向应变产生反向电阻变化，使灵敏系数{{减小}}（栅越短越显著）。", "应变极限：指示与真实应变相对误差达 {{10%}} 时的真实应变；动态栅长要求 {{L ≤ λ/10～λ/20}}。"]}, {"id": "k-3-3", "tag": "测量电路", "isFormula": true, "title": "惠斯通电桥：1:2:4 输出、非线性与激励方式", "bullets": ["直流平衡条件：{{R1R3 = R2R4}}；加减特性：{{相邻臂相减，相对臂相加}}。", "三类接法（ΔR≪R）：单臂 {{Uo ≈ U·ΔR/(4R)}}、半桥 {{Uo = U·ΔR/(2R)}}、全桥 {{Uo = U·ΔR/R}}，灵敏度比 {{1 : 2 : 4}}。", "非线性误差：单臂精确式 Uo = U·ΔR/(4R+2ΔR) 导致 {{γ ≈ ΔR/(2R)}}；{{全桥差动}}灵敏度 ×4、理论消非线性、温度自补偿。", "交流电桥：载波放大{{避免直流零漂、抗工频干扰强}}；恒流源供电：抑制桥臂阻值温变，{{温度稳定性好}}。"]}, {"id": "k-3-4", "tag": "温补与应用", "isFormula": false, "title": "温度补偿方法与典型应变/压阻应用", "bullets": ["温度误差两来源：① 敏感栅电阻温度效应；② 敏感栅与试件{{线膨胀系数不同}}引起的附加变形。", "两大补偿法：① {{桥路补偿法}}（相邻桥臂接同参数、同温场、不受应变的补偿片）；② {{应变片自补偿法}}。", "柱（筒）式力传感器：{{轴向与周向}}贴片接相邻臂差动，灵敏度提高 (1+μ) 倍并温补；弹性元件将力/压力转为成比例应变。", "应变加速度计：质量块—悬臂梁—应变片（适于较低频振动）；{{扩散硅压阻传感器}}一体化无粘贴层，蠕变滞后小。"]}]}, {"id": 4, "code": "CH 04", "title": "电感式传感器", "subtitle": "变间隙自感 · 差动变压器 LVDT · 电涡流趋肤深度", "simId": "diff", "formulas": [["变间隙自感", "L = N²μ0A / (2δ) ∝ 1/δ"], ["变间隙灵敏度", "S = N²μ0A / (2δ²) ∝ 1/δ²"], ["涡流穿透深度", "h ≈ √(ρ / (πμf)) ∝ 1/√f"]], "cards": [{"id": "k-4-1", "tag": "自感式", "isFormula": true, "title": "变间隙、变面积与螺管式自感传感器", "bullets": ["三种形式：变间隙式、变面积式、{{螺管式}}（螺管式灵敏度低，但{{量程大}}、结构简单、制造方便）。", "变间隙式：电感 {{L = N²μ0A / (2δ)}}（与 δ 成{{反比}}，双曲线非线性）；灵敏度 {{S = N²μ0A / (2δ²)}}（与 δ 平方成反比），适于微小位移。", "差动自感三大优点：① 灵敏度{{提高一倍}}；② {{偶次非线性项相消}}；③ 抑制温度、电源波动共模干扰。"]}, {"id": "k-4-2", "tag": "LVDT 互感", "isFormula": false, "title": "差动变压器（LVDT）与零位电压", "bullets": ["原理：基于{{互感（变压器）原理}}；两个二次绕组{{反向（差动）串联}}；衔铁居中输出理想为零，偏离时幅值表大小、相位表方向（配{{相敏检波}}）。", "零位电压：衔铁居中间零位时实际存在的残余输出电压。", "成因与消除：次级不对称、初级铜损、导磁不均、分布电容、激励高次谐波；含基波正交与{{三次谐波}}为主，需{{相敏检波 + 补偿电路}}消除。"]}, {"id": "k-4-3", "tag": "电涡流式", "isFormula": true, "title": "电涡流传感器与趋肤效应", "bullets": ["原理：交变磁场使{{金属导体}}产生涡流，反磁场改变线圈等效阻抗 Z = f(ρ, μ, r, x, f)；{{塑料等绝缘体不能直接测量}}。", "穿透深度：{{h ≈ √(ρ / (πμf))}}，与频率平方根成{{反比}}（频率越高穿透越浅）。", "两种模式：{{高频反射式}}（测位移、振动、转速、金属探伤、接近开关） vs {{低频透射式}}（测{{金属板材厚度}}）。", "特点：{{非接触测量}}、结构简单、频响宽、抗油污水汽干扰强。"]}]}, {"id": 5, "code": "CH 05", "title": "电容式传感器", "subtitle": "变极距 / 变面积 / 变介质 · 保护环 · 运放线性电路", "simId": "diff", "formulas": [["平板电容", "C = εA / d = εrε0A / d"], ["变极距灵敏度", "S = εA / d² ∝ 1/d²"], ["差动输出", "ΔC / C ≈ 2Δd / d"], ["运放测量电路", "Uo = −Ui·(Ci/Cx) = −Ui·Ci·d / (εA)"]], "cards": [{"id": "k-5-1", "tag": "三种类型", "isFormula": true, "title": "平板电容公式与三类结构", "bullets": ["基本公式：{{C = εA / d = εrε0A / d}}（ε0 = 8.85×10⁻¹² F/m）。", "变极距型（变 d）：双曲线非线性，灵敏度 {{S = εA / d²}}，ΔC/C = (Δd/d)/(1−Δd/d)；灵敏度高、量程小，适于{{微小位移（微米级）}}。", "变面积型（变 A）：C = εbx/d，{{线性关系}}，量程较大，适于较大线/角位移。", "变介质型（变 ε）：适于{{液位、料位、介质厚度、湿度}}测量。"]}, {"id": "k-5-2", "tag": "差动与边缘", "isFormula": false, "title": "差动变极距、主要缺点与保护环", "bullets": ["差动变极距：{{ΔC/C ≈ 2Δd/d}} → 灵敏度{{提高一倍}}、偶次非线性相消、抵消温度/湿度/电源共模干扰。", "主要缺点：自身电容量小（几 pF～几百 pF）、{{输出阻抗高、寄生电容影响大、易受干扰}}（需屏蔽与驱动电缆）。", "减小边缘效应：在极板周围设置与极板同电位的{{保护环（等位环）}}，使极板间电场均匀。"]}, {"id": "k-5-3", "tag": "测量电路", "isFormula": true, "title": "常用测量电路与运算放大器线性化", "bullets": ["常用电路：电桥电路、调频电路、{{运算放大器电路}}、二极管双 T 形电路、脉冲宽度调制（PWM）电路。", "运放电路突出优点：固定电容 Ci 接输入、Cx 接反馈时，{{Uo = −Ui·Ci·d / (εA)}}，输出与极距 d 成{{严格线性关系}}，从原理上克服变极距非线性。"]}]}, {"id": 6, "code": "CH 06", "title": "压电式传感器", "subtitle": "正/逆压电效应 · 石英三轴与 PZT · 电荷放大器", "simId": "piezo", "formulas": [["石英纵向效应", "Qx = d11 · Fx（与几何尺寸无关）"], ["电荷放大器", "Uo = −q / Cf（不受电缆电容影响）"]], "cards": [{"id": "k-6-1", "tag": "压电材料", "isFormula": true, "title": "正/逆压电效应、石英三轴与压电陶瓷", "bullets": ["正压电效应：受力变形产生表面等量异号电荷（力/振动/加速度传感器）；逆压电效应（电致伸缩）：加电场变形（超声发射/执行器）。", "属性：典型{{能量转换型（发电型/自源型/有源型）}}，无需外供电，压电元件兼作敏感与转换元件。", "石英晶体三轴：{{x 轴电轴}}（纵向 {{Qx = d11·Fx}}，与尺寸无关）、{{y 轴机械轴}}（横向，与尺寸有关）、{{z 轴光轴}}（无压电性）。", "材料对比：石英{{稳定性极好、线性好、机械强度高、居里点高（573℃）}}；压电陶瓷（PZT）烧结后须经{{极化处理}}，压电系数大、灵敏度高、应用最广。"]}, {"id": "k-6-2", "tag": "动态限制", "isFormula": false, "title": "等效电路与“不能测静态量”原因", "bullets": ["等效电路：{{电荷源 q 与自身电容 Ca 并联}}，或{{电压源（U = q/Ca）与电容 Ca 串联}}。", "不能测恒定静态量的原因：电荷量小且会经元件泄漏电阻与放大器输入电阻逐渐泄漏，输出趋于零。", "适用场景：只测{{动态量}}（动态力、振动、加速度、冲击）；电荷放大器可改善低频响应但仍不能测直流静态量。"]}, {"id": "k-6-3", "tag": "前置放大", "isFormula": true, "title": "电荷放大器 vs 电压放大器", "bullets": ["电压放大器：受总电容 C = Ca + Cc + Ci 影响，{{对电缆电容（电缆长度）高度敏感}}，换线须重标定且低频响应差。", "电荷放大器（电容负反馈高增益运放）：{{Uo = −q / Cf}}。", "两大优势：① {{基本不受电缆电容影响}}，适合远距离测量；② {{低频响应好}}，下限截止频率低（缺点：电路较复杂、成本较高）。"]}]}, {"id": 7, "code": "CH 07", "title": "磁敏式传感器", "subtitle": "霍尔效应与灵敏度 · 不等位电势与温补 · 磁阻与磁敏二极管", "simId": "hall", "formulas": [["霍尔电势", "UH = KH · I · B = (RH / d) · I · B"], ["灵敏度系数", "KH = RH / d = 1 / (ned)"], ["霍尔测速", "f = Z · n / 60"]], "cards": [{"id": "k-7-1", "tag": "霍尔效应", "isFormula": true, "title": "霍尔效应原理、公式与半导体材料", "bullets": ["霍尔效应：磁场中载流半导体薄片，I ⊥ B 时载流子受洛伦兹力偏转积累，在垂直于 I、B 方向形成稳定霍尔电势（左手定则判向）。", "核心公式：{{UH = KH·I·B = (RH/d)·I·B}}，灵敏度 {{KH = 1 / (ned)}}。", "规律：UH 与 I、B 乘积成正比；KH 与{{载流子浓度 n 成反比}}、与{{薄片厚度 d 成反比}}。", "材料选用：采用{{半导体}}（N 型 Ge、Si、InAs、InSb、GaAs），因载流子浓度远低于金属、霍尔系数大、输出高。"]}, {"id": "k-7-2", "tag": "误差补偿", "isFormula": false, "title": "霍尔元件主要误差与补偿措施", "bullets": ["零位误差 — {{不等位电势}}（两电极装配不对称/电阻率不均）→ 采用{{电桥平衡调零补偿网络}}消除。", "零位误差 — {{寄生直流电势}}（交流激励电极接触势垒整流）→ 改善电极接触（氧化处理）、交流激励并提高频率。", "温度误差（最主要误差）：温变影响载流子浓度、迁移率与内阻 → {{恒流源供电}} + 输入/输出回路并联{{热敏补偿电阻}} + 恒温。"]}, {"id": "k-7-3", "tag": "磁阻与应用", "isFormula": true, "title": "磁阻效应、磁敏二极管与霍尔应用", "bullets": ["磁阻效应 & 磁敏电阻：电阻随外加磁场 B 增强而增大，常用高迁移率半导体 {{InSb}}。", "磁敏二极管：灵敏度比霍尔元件{{高一个数量级以上}}、体积小，但线性度较差、温漂较大。", "典型应用：磁场/电流/位移测量、无触点霍尔开关、霍尔转速传感器（{{f = Z·n / 60}}；反例：光照度属光电式）。"]}]}, {"id": 8, "code": "CH 08", "title": "光电式传感器", "subtitle": "外/内光电效应 · 四大光电器件 · 光纤与光栅莫尔条纹", "simId": "eddy-moire", "formulas": [["爱因斯坦方程", "hν ≥ A（逸出功）"], ["莫尔条纹间距", "B = W / θ（放大倍数 1/θ）"], ["光电测速", "f = Z · n / 60（n = 60f / Z）"]], "cards": [{"id": "k-8-1", "tag": "光电效应", "isFormula": false, "title": "外光电效应 vs 内光电效应", "bullets": ["{{外光电效应}}（电子吸收 hν ≥ A 逸出表面）：真空器件 {{光电管、光电倍增管}}（响应快、灵敏度极高，需高压电源）。", "光电倍增管：{{倍增极（打拿极）}}产生{{二次电子发射}}逐级放大 10⁵～10⁸ 倍，测微弱光与光子计数。", "{{内光电效应}}（固态器件，应用最广）：{{光电导效应}} → {{光敏电阻}}；{{光生伏特效应}} → {{光电池、光敏二极管、光敏三极管}}。"]}, {"id": "k-8-2", "tag": "器件对比", "isFormula": false, "title": "四大常用半导体光电器件对比", "bullets": ["光敏电阻：无极性，{{暗电阻（1～100 MΩ）远大于亮电阻（几 kΩ）}}；灵敏度高、价低，但响应慢、线性差，多用于开关量。", "光敏二极管：须加{{反向偏置电压}}；无光为微小暗电流，受光反向电流随照度增大；{{线性好、响应快}}。", "光敏三极管：光电流放大 β 倍，{{灵敏度比光敏二极管高得多}}，但响应慢、线性较差。", "硅光电池：自发电；开路电压非线性易饱和，{{短路电流}}与照度呈良好线性 → 照度测量取{{短路电流}}。"]}, {"id": "k-8-3", "tag": "光纤与光栅", "isFormula": true, "title": "光纤传感器、光栅莫尔条纹与测速", "bullets": ["光纤传感器：{{功能型（传感型）}}光纤既传光又敏感；{{非功能型（传光型）}}光纤仅作传光媒介。", "光栅莫尔条纹：{{B = W / θ}}（W 为栅距，θ 为夹角弧度），θ 很小时实现 {{1/θ 倍光学放大}}，获高分辨率。", "光电转速传感器：每转 Z 脉冲、转速 n（r/min），脉冲频率 {{f = Z·n / 60}}（Hz）。"]}]}], "flashcards": [{"id": "fc-c1", "cat": "trap", "tag": "易混对比", "q": "哪些属于「能量转换型（有源/自发电）」？哪些属于「能量控制型（无源/需供电）」？", "a": "能量转换型（有源，无需供电）：压电式、热电式（热电偶）、光电池。\n能量控制型（无源，需辅助电源）：电阻式、电感式、电容式。"}, {"id": "fc-c2", "cat": "trap", "tag": "易混对比", "q": "三大「差动结构」（应变桥 / 变隙电感 / 变极距电容）有什么共同优点？灵敏度各提高几倍？", "a": "1. 提高灵敏度：变隙电感与变极距电容提高 1 倍（变为 2×）；应变半桥 2×、全桥 4×。\n2. 改善线性度：偶次非线性项相消（应变全桥理论完全线性）。\n3. 抑制共模干扰：温度、湿度、电源波动漂移自动抵消。"}, {"id": "fc-c3", "cat": "trap", "tag": "易混对比", "q": "「分辨率」与「灵敏度」如何区分？「迟滞」与「重复性」如何区分？", "a": "分辨率 = 能检出的最小输入变化量；灵敏度 = Δy/Δx（输出与输入增量之比）。\n迟滞 = 正/反行程不重合；重复性 = 同一方向多次测量的离散度（随机误差）。"}, {"id": "fc-c4", "cat": "trap", "tag": "易混对比", "q": "金属应变片 vs 半导体应变片的核心机理与 K 值差异？", "a": "金属：几何尺寸变化（应变效应 1+2μ），K ≈ 2，线性好、温稳好。\n半导体：电阻率变化（压阻效应），K ≈ 100～200（大 50～100 倍），但温稳差、非线性大。"}, {"id": "fc-c5", "cat": "trap", "tag": "易混对比", "q": "电涡流「高频反射式」与「低频透射式」各测什么？为什么？", "a": "穿透深度 h ≈ √(ρ/πμf) ∝ 1/√f：\n高频反射式（MHz 级）：穿透浅，测位移、振动、转速、金属探伤、接近开关。\n低频透射式：穿透深，测金属板材厚度。"}, {"id": "fc-c6", "cat": "trap", "tag": "易混对比", "q": "石英晶体 x、y、z 三轴的名称与压电效应特点？", "a": "x 轴 = 电轴（纵向效应 Qx = d11·Fx，与几何尺寸无关）；\ny 轴 = 机械轴（横向效应，电荷仍出现在垂直 x 轴表面，与尺寸有关）；\nz 轴 = 光轴/中性轴（受力无压电效应）。"}, {"id": "fc-c7", "cat": "trap", "tag": "易混对比", "q": "压电传感器的「电荷放大器」相比「电压放大器」有何优势？", "a": "电荷放大器 Uo = −q/Cf：\n1. 输出与电缆电容无关，换线或远传无需重新标定；\n2. 低频响应好、下限截止频率低（但仍不能测恒定直流静态量）。"}, {"id": "fc-c8", "cat": "trap", "tag": "易混对比", "q": "硅光电池测光照度为什么测「短路电流」而不是「开路电压」？", "a": "开路电压与照度呈对数非线性关系，且照度较小时即趋饱和；短路电流与照度呈良好线性，故配低阻负载测短路电流。"}, {"id": "fc-f1", "cat": "formula", "tag": "必背公式 · Ch2", "q": "写出灵敏度、线性度、迟滞误差公式", "a": "S = Δy / Δx\nγL = ±ΔLmax / YFS × 100%（最小二乘法拟合最佳）\nγH = ±ΔHmax / YFS × 100%"}, {"id": "fc-f2", "cat": "formula", "tag": "必背公式 · Ch2", "q": "写出一阶、二阶传感器传递函数及工程最佳参数", "a": "一阶：H(s) = 1 / (τs + 1)（τ 越小响应越快）\n二阶：H(s) = ωn² / (s² + 2ζωns + ωn²)\n最佳阻尼比 ζ = 0.6～0.7（常取 0.707）；ωn ≥ (5～10) ωmax"}, {"id": "fc-f3", "cat": "formula", "tag": "必背公式 · Ch3", "q": "写出应变片灵敏系数 K 的完整表达式", "a": "K = (ΔR/R) / ε = (1 + 2μ) + (Δρ/ρ) / ε\n前项 (1+2μ) 为几何效应，后项为电阻率（压阻）效应"}, {"id": "fc-f4", "cat": "formula", "tag": "必背公式 · Ch3", "q": "写出直流电桥平衡条件、单/半/全桥输出与单臂非线性误差", "a": "平衡条件：R1R3 = R2R4\n输出（ΔR≪R）：单臂 U·ΔR/(4R) ｜ 半桥 U·ΔR/(2R) ｜ 全桥 U·ΔR/R（1:2:4）\n单臂非线性误差：γ ≈ ΔR / (2R)"}, {"id": "fc-f5", "cat": "formula", "tag": "必背公式 · Ch4", "q": "写出变间隙自感电感 L 与灵敏度 S 公式", "a": "L = N²μ0A / (2δ) ∝ 1/δ\nS = |dL/dδ| = N²μ0A / (2δ²) ∝ 1/δ²"}, {"id": "fc-f6", "cat": "formula", "tag": "必背公式 · Ch4", "q": "写出电涡流轴向穿透深度 h 公式", "a": "h ≈ √(ρ / (πμf)) ∝ 1/√f"}, {"id": "fc-f7", "cat": "formula", "tag": "必背公式 · Ch5", "q": "写出平板电容、变极距灵敏度与电容运放测量电路公式", "a": "C = εA / d = εrε0A / d ； S = εA / d² ∝ 1/d²\n运放电路：Uo = −Ui·(Ci/Cx) = −Ui·Ci·d / (εA)（严格线性）"}, {"id": "fc-f8", "cat": "formula", "tag": "必背公式 · Ch6", "q": "写出石英纵向电荷与电荷放大器输出公式", "a": "石英纵向压电效应：Qx = d11 · Fx\n电荷放大器输出：Uo = −q / Cf"}, {"id": "fc-f9", "cat": "formula", "tag": "必背公式 · Ch7", "q": "写出霍尔电势 UH 与霍尔灵敏度系数 KH 公式", "a": "UH = KH · I · B = (RH / d) · I · B\nKH = RH / d = 1 / (ned)"}, {"id": "fc-f10", "cat": "formula", "tag": "必背公式 · Ch8", "q": "写出光栅莫尔条纹间距 B 与转速脉冲频率 f 公式", "a": "莫尔条纹间距：B = W / θ（光学放大 1/θ 倍）\n转速频率（霍尔/光电通用）：f = Z · n / 60（n = 60f / Z）"}, {"id": "fc-fill-01", "cat": "fill", "tag": "填空 No.1 · Ch1", "q": "传感器是能感受被测量，并按照一定规律转换成________输出信号的器件或装置。", "a": "标准答案：可用（通常为电信号）\n\n解析：按国家标准 GB/T 7665 的定义，传感器是“能感受被测量并按照一定规律转换成可用输出信号的器件或装置”。“可用”强调输出信号应便于传输、处理和显示，通常为电信号。"}, {"id": "fc-fill-02", "cat": "fill", "tag": "填空 No.2 · Ch1", "q": "传感器一般由敏感元件、转换元件和________三部分组成，此外还常配有辅助电源。", "a": "标准答案：转换电路\n\n解析：敏感元件直接感受被测量并输出与之成确定关系的其他量；转换元件将敏感元件的输出转换为电参量（电阻、电容、电感等）；转换电路将电参量转换成便于传输、处理和显示的电压、电流或频率信号。"}, {"id": "fc-fill-03", "cat": "fill", "tag": "填空 No.3 · Ch1", "q": "敏感元件是传感器中直接感受（或响应）被测量的部分，其作用是将被测非电量转换为________。", "a": "标准答案：与被测量成确定关系的其他量（易于转换为电信号的中间量）\n\n解析：例如弹性敏感元件将力或压力转换为位移或应变，再由转换元件（如应变片）将应变转换为电阻变化。并非所有传感器都严格包含三部分，如压电式传感器的压电元件兼有敏感与转换功能。"}, {"id": "fc-fill-04", "cat": "fill", "tag": "填空 No.4 · Ch1", "q": "按能量关系分类，传感器可分为能量转换型（发电型、有源型）和________型（无源型）两大类。", "a": "标准答案：能量控制\n\n解析：能量转换型传感器直接将被测对象的能量转换为输出电能量，如压电式、热电式传感器及光电池；能量控制型传感器的输出能量由外部辅助电源提供，被测量仅对输出起控制作用，如电阻式、电感式、电容式传感器。"}, {"id": "fc-fill-05", "cat": "fill", "tag": "填空 No.5 · Ch1", "q": "传感器技术的发展趋势包括新材料、新工艺、新原理的应用，以及传感器的微型化（MEMS）、集成化、智能化、网络化和________。", "a": "标准答案：数字化（无线化）\n\n解析：现代传感器正朝着微型化、集成化、智能化、网络化、数字化方向发展；智能传感器将传感单元与微处理器相结合，具备自校准、自补偿、自诊断和数字通信能力。"}, {"id": "fc-fill-06", "cat": "fill", "tag": "填空 No.6 · Ch2", "q": "传感器的静态特性是指当被测量处于稳定状态（不随时间变化或变化极其缓慢）时，输出量与________之间的关系。", "a": "标准答案：输入量\n\n解析：静态特性通过静态标定获得，是传感器精度评定和选型的基本依据；当输入量随时间明显变化时，则需用动态特性描述。"}, {"id": "fc-fill-07", "cat": "fill", "tag": "填空 No.7 · Ch2", "q": "线性度（非线性误差）是指传感器实际特性曲线与拟合直线之间的最大偏差 ΔLmax 与________之比的百分数。", "a": "标准答案：满量程输出值 YFS，即 γL = ±ΔLmax/YFS × 100%\n\n解析：拟合直线常用端基直线或最小二乘法直线；同一组数据采用不同拟合方法所得线性度数值不同，其中最小二乘法拟合所得线性度最好。"}, {"id": "fc-fill-08", "cat": "fill", "tag": "填空 No.8 · Ch2", "q": "灵敏度是指传感器在稳态下输出量的变化 Δy 与引起该变化的输入量变化________之比。", "a": "标准答案：Δx，即 S = Δy/Δx\n\n解析：灵敏度等于静态特性曲线的斜率。线性传感器的灵敏度为常数；非线性传感器的灵敏度随输入量变化，通常用拟合直线的斜率表示。灵敏度过高会使量程变窄、稳定性变差。"}, {"id": "fc-fill-09", "cat": "fill", "tag": "填空 No.9 · Ch2", "q": "迟滞表明传感器在正（输入量增大）行程与反（输入量减小）行程期间输出-输入特性曲线________的程度，主要由敏感材料的弹性滞后与机械缺陷引起。", "a": "标准答案：不重合\n\n解析：迟滞误差 γH = ±ΔHmax/YFS × 100%。产生原因包括敏感材料的物理性质（弹性滞后、内摩擦）以及机械部分的磨损、松动、间隙等。"}, {"id": "fc-fill-10", "cat": "fill", "tag": "填空 No.10 · Ch2", "q": "传感器的动态特性常用________响应和频率响应两种方法来描述。", "a": "标准答案：阶跃\n\n解析：时域分析采用阶跃响应，指标有上升时间、响应时间、超调量等；频域分析采用频率响应，指标有幅频特性、相频特性、频带宽度等。"}, {"id": "fc-fill-11", "cat": "fill", "tag": "填空 No.11 · Ch2", "q": "一阶传感器系统的动态特性参数是________，其值越小，系统对快速变化输入的响应越好。", "a": "标准答案：时间常数 τ\n\n解析：一阶系统传递函数为 H(s) = 1/(τs + 1)，时间常数 τ 反映传感器惯性大小。带保护套管的热电偶可近似为一阶系统。"}, {"id": "fc-fill-12", "cat": "fill", "tag": "填空 No.12 · Ch2", "q": "二阶传感器系统的动态特性参数是固有频率 ωn 和________，工程上通常取其值为 0.6～0.7，以获得较宽的工作频带和较好的相位特性。", "a": "标准答案：阻尼比 ζ\n\n解析：二阶系统传递函数为 H(s) = ωn²/(s² + 2ζωns + ωn²)。阻尼比过小易产生振荡、超调量大；过大则响应迟缓、频带变窄；ζ ≈ 0.707 时综合动态性能最佳。质量-弹簧-阻尼系统（如压电式加速度计）是典型的二阶系统。"}, {"id": "fc-fill-13", "cat": "fill", "tag": "填空 No.13 · Ch3", "q": "电阻应变片的工作原理是基于金属导体的________效应，即导体在外力作用下发生机械变形时，其电阻值随之发生相应变化。", "a": "标准答案：应变（电阻应变）\n\n解析：金属丝电阻 R = ρl/A。受拉时长度 l 增大、截面积 A 减小，电阻增大；受压时相反。应变效应是电阻应变式传感器的物理基础。"}, {"id": "fc-fill-14", "cat": "fill", "tag": "填空 No.14 · Ch3", "q": "金属电阻应变片的灵敏度系数主要由电阻丝________的变化引起，其值一般在 2 左右。", "a": "标准答案：几何尺寸\n\n解析：灵敏度系数 K = (ΔR/R)/(Δl/l) = 1 + 2μ + (Δρ/ρ)/ε。金属材料的电阻率变化项很小，几何效应（1 + 2μ）占主导，故 K ≈ 1.8～2.1，且在弹性范围内近似为常数。"}, {"id": "fc-fill-15", "cat": "fill", "tag": "填空 No.15 · Ch3", "q": "半导体应变片的工作原理是基于半导体材料的________效应，其灵敏度系数比金属应变片大数十倍，但温度稳定性较差、非线性较大。", "a": "标准答案：压阻\n\n解析：压阻效应指材料受力时电阻率发生显著变化。半导体材料的压阻系数远大于金属的几何效应，K 可达 100～200；但其阻值受温度影响大、分散性大，使用时须进行温度补偿。"}, {"id": "fc-fill-16", "cat": "fill", "tag": "填空 No.16 · Ch3", "q": "直流应变电桥中，若仅一个桥臂接应变片，其输出电压 Uo = ________（U 为供桥电压，ε = ΔR/R 为应变片相对电阻变化）。", "a": "标准答案：Uε/4（即 UΔR/(4R)）\n\n解析：单臂电桥输出经小信号线性化后为 Uo ≈ (U/4)·(ΔR/R)。半桥输出为 (U/2)ε，全桥为 Uε，灵敏度依次提高 2 倍、4 倍。"}, {"id": "fc-fill-17", "cat": "fill", "tag": "填空 No.17 · Ch3", "q": "电桥相邻两臂接入应变方向相反（一拉一压）的应变片、相对两臂接入应变方向相同的应变片，这种接法称为________，其输出电压是单臂接法的 4 倍。", "a": "标准答案：全桥（差动全桥）\n\n解析：利用电桥“相邻臂相减、相对臂相加”的加减特性，全桥输出 Uo = Uε。差动接法在提高灵敏度的同时，还能实现温度补偿并减小非线性误差。"}, {"id": "fc-fill-18", "cat": "fill", "tag": "填空 No.18 · Ch3", "q": "应变片的温度误差补偿方法分为桥路补偿法和________法两大类。", "a": "标准答案：应变片自补偿\n\n解析：桥路补偿法将补偿栅（与工作栅同材料、同温度场、不受应变）接入相邻桥臂，使温度引起的阻值变化相互抵消；自补偿法通过选用电阻温度系数合适的应变丝或双丝组合，使温度引起的阻值变化自行抵消。"}, {"id": "fc-fill-19", "cat": "fill", "tag": "填空 No.19 · Ch4", "q": "自感式电感传感器按磁路几何参数的变化形式分为变间隙式、变面积式和________式三种。", "a": "标准答案：螺管\n\n解析：变间隙式灵敏度高、非线性严重、量程小；变面积式线性好、灵敏度较低；螺管式量程大、结构简单、制造方便，但灵敏度较低，常做成差动式使用。"}, {"id": "fc-fill-20", "cat": "fill", "tag": "填空 No.20 · Ch4", "q": "变间隙式电感传感器的线圈自感 L = N²μ0A/(2δ)，其灵敏度与气隙 δ 的________成反比，故间隙越小灵敏度越高，但非线性越严重。", "a": "标准答案：平方（二次方）\n\n解析：灵敏度 S = |dL/dδ| = N²μ0A/(2δ²) ∝ 1/δ²。为改善非线性并提高灵敏度，实际应用中常采用差动结构。"}, {"id": "fc-fill-21", "cat": "fill", "tag": "填空 No.21 · Ch4", "q": "差动变压器式传感器（LVDT）的两个二次绕组采用________串联方式，衔铁处于中间位置时输出电压为零，衔铁偏离时输出电压的大小和相位分别反映位移的大小和方向。", "a": "标准答案：反向（差动）\n\n解析：两个二次绕组反向串联，使感应电势相减。理想情况下衔铁居中时输出为零；位移方向改变时输出电压反相，经相敏检波后可同时判别位移的大小和方向。"}, {"id": "fc-fill-22", "cat": "fill", "tag": "填空 No.22 · Ch4", "q": "电涡流式传感器的工作原理是基于金属导体在交变磁场中产生________效应，使传感线圈的等效阻抗发生变化。", "a": "标准答案：电涡流\n\n解析：线圈通以高频激励电流时产生交变磁场，靠近线圈的金属导体内感应出电涡流；涡流的反磁场使线圈等效阻抗 Z = f(ρ, μ, r, x, f) 发生变化，其中 x 为线圈与导体表面的距离，据此可实现非接触位移测量。"}, {"id": "fc-fill-23", "cat": "fill", "tag": "填空 No.23 · Ch4", "q": "电涡流的轴向穿透深度 h ≈ √(ρ/(πμf))，与激励频率 f 的平方根成________比；频率越高穿透越浅，故高频反射式电涡流传感器适合测量位移、振动等参数。", "a": "标准答案：反\n\n解析：高频反射式（激励频率为兆赫兹级）涡流集中于导体表层，用于位移、振动、厚度测量和金属探伤；低频透射式涡流穿透较深，用于测量金属板材厚度。"}, {"id": "fc-fill-24", "cat": "fill", "tag": "填空 No.24 · Ch5", "q": "电容式传感器按工作原理分为变极距型、________型和变介质型三种。", "a": "标准答案：变面积\n\n解析：由 C = εA/d 可知，介电常数 ε、极板覆盖面积 A、极距 d 三个参数中任何一个发生变化都会引起电容量变化，据此形成三种基本类型。"}, {"id": "fc-fill-25", "cat": "fill", "tag": "填空 No.25 · Ch5", "q": "平板电容器的电容量 C = ________（ε 为极板间介质的介电常数，A 为极板相互覆盖面积，d 为极距）。", "a": "标准答案：εA/d\n\n解析：C = εrε0A/d，其中 ε0 = 8.85×10⁻¹² F/m 为真空介电常数。"}, {"id": "fc-fill-26", "cat": "fill", "tag": "填空 No.26 · Ch5", "q": "变极距型电容传感器的灵敏度 S = ________，与极距的平方成反比，输出呈非线性。", "a": "标准答案：εA/d²\n\n解析：S = |dC/dd| = εA/d²。极距越小灵敏度越高，但非线性越严重，故变极距型传感器常做成差动式，并主要用于微小位移测量。"}, {"id": "fc-fill-27", "cat": "fill", "tag": "填空 No.27 · Ch5", "q": "差动式变极距型电容传感器与单极式相比，灵敏度提高________倍，且非线性误差大大减小。", "a": "标准答案：一（2）\n\n解析：差动输出 ΔC/C ≈ 2Δd/d，灵敏度提高一倍；两电容变化的偶次非线性项相互抵消，仅剩三次及以上奇次项，线性度显著改善。"}, {"id": "fc-fill-28", "cat": "fill", "tag": "填空 No.28 · Ch5", "q": "电容式传感器的常用测量电路有电桥电路、调频电路、________电路和脉冲宽度调制电路等。", "a": "标准答案：运算放大器（或二极管双T形）\n\n解析：运算放大器电路输出 Uo = -(Ci/Cx)·Ui，从原理上消除了变极距型的非线性；调频电路将电容变化转换为频率变化；二极管双T形电路结构简单、便于远传；脉宽调制电路输出的脉冲宽度与被测量成比例。"}, {"id": "fc-fill-29", "cat": "fill", "tag": "填空 No.29 · Ch6", "q": "某些电介质沿一定方向受外力作用而变形时，内部产生极化现象，在其某两个相对表面上出现符号相反的电荷，外力去掉后恢复到不带电状态，这种现象称为________效应。", "a": "标准答案：压电（正压电）\n\n解析：压电效应是可逆的机电能量转换现象。反之，在电介质极化方向施加电场时材料产生机械变形，称为逆压电效应（电致伸缩效应），可用于制作超声换能器、执行器。"}, {"id": "fc-fill-30", "cat": "fill", "tag": "填空 No.30 · Ch6", "q": "压电式传感器是典型的________（发电型）传感器，工作时不需要外部供电，直接将机械能转换为电能。", "a": "标准答案：有源（自发电型）\n\n解析：压电式传感器属能量转换型传感器，压电元件既是敏感元件又是转换元件，具有体积小、质量轻、频响宽等优点，适合测量动态力、振动和加速度。"}, {"id": "fc-fill-31", "cat": "fill", "tag": "填空 No.31 · Ch6", "q": "常用压电材料有石英晶体、________（如锆钛酸铅 PZT）和压电半导体等。", "a": "标准答案：压电陶瓷\n\n解析：石英晶体性能稳定、线性好、机械强度高，但压电系数小、价格高；压电陶瓷（如 PZT）压电系数大、灵敏度高、制造工艺成熟、易于成型，是目前应用最广泛的压电材料。"}, {"id": "fc-fill-32", "cat": "fill", "tag": "填空 No.32 · Ch6", "q": "石英晶体沿________轴（电轴）方向受力时，在垂直于该轴的表面上产生电荷，称为纵向压电效应，其电荷量与受力大小成正比而与几何尺寸无关。", "a": "标准答案：x（电）\n\n解析：石英晶体中 z 轴为光轴，x 轴为电轴，y 轴为机械轴。沿 x 轴受力时 Qx = d11·Fx；沿 y 轴受力（横向效应）时电荷仍出现在垂直 x 轴的表面，但电荷量与几何尺寸有关。"}, {"id": "fc-fill-33", "cat": "fill", "tag": "填空 No.33 · Ch6", "q": "压电式传感器配接电荷放大器时，输出电压 Uo 与传感器产生的________成正比，而与电缆电容无关，适合远距离测量。", "a": "标准答案：电荷量 q\n\n解析：电荷放大器输出 Uo = -q/Cf，仅取决于反馈电容 Cf；而电压放大器的输出与包含电缆电容在内的总电容有关，电缆长度变化会使灵敏度发生变化，须重新标定。"}, {"id": "fc-fill-34", "cat": "fill", "tag": "填空 No.34 · Ch7", "q": "置于磁场中的载流导体（半导体薄片），当电流方向与磁场方向垂直时，在垂直于电流和磁场的方向上产生电动势，这一现象称为________效应。", "a": "标准答案：霍尔\n\n解析：霍尔效应是磁敏式传感器的物理基础。霍尔元件由霍尔薄片、电极和封装组成，可测量磁场、电流、位移、转速等，也可用作电子开关（霍尔开关）。"}, {"id": "fc-fill-35", "cat": "fill", "tag": "填空 No.35 · Ch7", "q": "霍尔电势 UH = ________（I 为控制电流，B 为磁感应强度，KH 为霍尔元件灵敏度系数）。", "a": "标准答案：KHIB\n\n解析：UH = (RH/d)·IB = KHIB，其中 KH = 1/(ned)。霍尔电势与控制电流和磁感应强度的乘积成正比。"}, {"id": "fc-fill-36", "cat": "fill", "tag": "填空 No.36 · Ch7", "q": "霍尔元件的零位误差主要包括________电势和寄生直流电势等。", "a": "标准答案：不等位\n\n解析：不等位电势是由于两个霍尔电极装配不对称或材料电阻率不均匀，使两电极不处于同一等位面上所致；寄生直流电势主要由控制电流为交流时电极接触势垒的整流效应引起。"}, {"id": "fc-fill-37", "cat": "fill", "tag": "填空 No.37 · Ch7", "q": "磁阻效应是指某些材料的电阻值随________的变化而变化的现象，利用该效应可制成磁敏电阻。", "a": "标准答案：外加磁场（磁感应强度 B）\n\n解析：磁场使载流子受洛伦兹力作用而偏转，运动路径变长，等效电阻增大。常见磁敏元件还有磁敏二极管、磁敏三极管等。"}, {"id": "fc-fill-38", "cat": "fill", "tag": "填空 No.38 · Ch8", "q": "光电效应分为外光电效应和________效应两大类。", "a": "标准答案：内光电\n\n解析：外光电效应指光照使电子逸出物体表面；内光电效应指光照改变物体的导电率或在物体内部产生电动势，是绝大多数半导体光电器件的工作基础。"}, {"id": "fc-fill-39", "cat": "fill", "tag": "填空 No.39 · Ch8", "q": "基于外光电效应的光电器件主要有光电管和________。", "a": "标准答案：光电倍增管\n\n解析：光电倍增管利用二次电子发射效应对光电流进行多级倍增，灵敏度极高，适用于微弱光信号检测，如光子计数、光谱测量。"}, {"id": "fc-fill-40", "cat": "fill", "tag": "填空 No.40 · Ch8", "q": "内光电效应分为光电导效应和________效应：前者对应光敏电阻，后者对应光电池、光敏二极管和光敏三极管。", "a": "标准答案：光生伏特\n\n解析：光电导效应：光照使半导体内部激发出载流子，电阻率下降；光生伏特效应：光照在 PN 结附近产生电子-空穴对，在内电场作用下形成光生电动势。"}, {"id": "fc-short-01", "cat": "short", "tag": "简答 No.1 · Ch1", "q": "什么是传感器？传感器由哪几部分组成？各部分的作用是什么？", "a": "1. 传感器是能感受被测量并按照一定规律转换成可用输出信号的器件或装置，通常由敏感元件和转换元件组成。\n2. 敏感元件：直接感受被测量，输出与被测量成确定关系的其他量（一般为非电量），如弹性膜片将压力转换为位移。\n3. 转换元件：将敏感元件的输出转换为电参量（电阻、电容、电感、电荷等）。\n4. 转换电路：将电参量转换为便于传输、处理和显示的电信号（电压、电流、频率等）。\n5. 辅助电源：为转换电路和部分转换元件提供工作能量。\n\n【解析补充】并非所有传感器都包含上述全部部分：结构简单的传感器可能只有敏感元件和转换电路；压电式传感器的压电元件兼有敏感元件与转换元件的功能。"}, {"id": "fc-short-02", "cat": "short", "tag": "简答 No.2 · Ch2", "q": "什么是传感器的静态特性？其主要性能指标有哪些？", "a": "1. 静态特性：被测量处于稳定状态（不随时间变化或变化极缓）时，输出量与输入量之间的关系。\n2. 迟滞：正、反行程输出-输入曲线不重合的程度。\n3. 线性度（非线性误差）：实际特性曲线与拟合直线的最大偏差与满量程输出之比。\n4. 重复性：输入按同一方向全量程多次变化时，输出曲线的一致程度。\n5. 灵敏度：输出变化量与输入变化量之比，即特性曲线的斜率。\n6. 分辨率与阈值：能检测到的输入量最小变化量及可检测到的最小输入量。\n7. 漂移与稳定性：零点漂移、温度漂移，以及长期工作后输出保持不变的能力。\n\n【解析补充】静态特性通过静态标定获得，是传感器选型、精度评定和测量系统误差分析的基本依据。"}, {"id": "fc-short-03", "cat": "short", "tag": "简答 No.3 · Ch2", "q": "什么是传感器的动态特性？一阶、二阶传感器分别用什么参数描述其动态特性？", "a": "1. 动态特性：输入量随时间变化时，传感器输出量与输入量之间的关系；理想传感器的输出应能无失真地复现输入。\n2. 一阶系统：用时间常数 τ 描述，τ 越小响应越快、动态误差越小，如不带套管的热电偶。\n3. 二阶系统：用固有频率 ωn 和阻尼比 ζ 描述；ζ 取 0.6～0.7 时，可获得较宽的平直幅频特性和近似线性的相频特性，如压电式加速度计。\n\n【解析补充】动态特性可用时域阶跃响应和频域频率响应两种方法分析；当被测量变化较快时，必须考虑传感器的动态误差，否则会产生严重的测量失真。"}, {"id": "fc-short-04", "cat": "short", "tag": "简答 No.4 · Ch3", "q": "什么是金属的电阻应变效应？金属应变片与半导体应变片的工作原理有何区别？", "a": "1. 应变效应：金属导体在外力作用下发生机械变形（伸长或缩短）时，其电阻值随之发生相应变化的现象。\n2. 金属应变片：电阻变化主要由几何尺寸（长度、截面积）变化引起，电阻率变化可忽略；灵敏度系数 K ≈ 2，线性好、温度稳定性好、精度高。\n3. 半导体应变片：基于压阻效应，电阻变化主要由电阻率变化引起；灵敏度系数大（可达100～200），输出信号大，但非线性较大、温度稳定性差、分散性大。\n\n【解析补充】灵敏度系数 K = (ΔR/R)/(Δl/l) = 1 + 2μ + (Δρ/ρ)/ε：金属以几何效应（1 + 2μ）为主，半导体以压阻效应（Δρ/ρ）为主。"}, {"id": "fc-short-05", "cat": "short", "tag": "简答 No.5 · Ch3", "q": "应变测量电桥有哪几种接法？采用差动接法（半桥、全桥）有什么好处？", "a": "1. 接法：单臂电桥（一个桥臂接应变片）、半桥（相邻两臂接应变方向相反的应变片）、全桥（四个桥臂均接应变片，相邻臂应变方向相反）。\n2. 输出电压（ε = ΔR/R，U为供桥电压）：单臂 Uo = (U/4)ε；半桥 Uo = (U/2)ε；全桥 Uo = Uε。\n3. 好处一：灵敏度提高，半桥为单臂的2倍，全桥为4倍。\n4. 好处二：温度变化等引起的同向阻值变化在相邻臂中相互抵消，实现温度补偿。\n5. 好处三：非线性误差减小，全桥接法理论上可消除非线性。\n\n【解析补充】依据电桥“相邻臂相减、相对臂相加”的加减特性合理布置应变片，是应变测量的基本技巧。"}, {"id": "fc-short-06", "cat": "short", "tag": "简答 No.6 · Ch4", "q": "简述变间隙式电感传感器的工作原理，并说明为什么常采用差动结构。", "a": "1. 工作原理：线圈、铁芯与衔铁构成磁路，气隙δ随被测位移变化；气隙改变使磁路磁阻变化，线圈自感 L = N²μ0A/(2δ) 随之变化，经测量电路转换为电压输出。\n2. 单线圈式的缺点：灵敏度 S ∝ 1/δ²，非线性严重，量程小。\n3. 差动结构：两个线圈共用一个活动衔铁，位移使一个气隙增大、另一个减小，两线圈电感一增一减，输出取差值。\n4. 差动的优点：灵敏度提高一倍；偶次非线性项相消，线性度显著改善；温度、电源波动等共模干扰相互抵消。\n\n【解析补充】差动结构是传感器提高灵敏度、改善线性、抑制共模干扰的通用手段，在电感式、电容式传感器和应变电桥中均广泛应用。"}, {"id": "fc-short-07", "cat": "short", "tag": "简答 No.7 · Ch4", "q": "简述电涡流式传感器的工作原理、特点及主要应用。", "a": "1. 原理：线圈通以高频激励电流时产生交变磁场；金属导体靠近线圈时，导体内感应出电涡流；涡流产生反向磁场，使线圈的等效阻抗（电感、品质因数）发生变化。被测量（如位移）改变线圈与导体间的距离，从而改变涡流强弱和线圈阻抗，经测量电路转换为电压输出。\n2. 特点：结构简单、非接触测量、灵敏度高、频响范围宽、抗油污水汽干扰能力强。\n3. 应用：位移与振幅测量、转速测量、金属板材厚度测量、金属探伤、接近开关等。\n\n【解析补充】涡流穿透深度 h ≈ √(ρ/(πμf)) 与激励频率的平方根成反比：高频反射式用于位移、振动测量，低频透射式用于厚度测量。"}, {"id": "fc-short-08", "cat": "short", "tag": "简答 No.8 · Ch5", "q": "电容式传感器有哪几种类型？各适用于测量什么参数？", "a": "1. 变极距型：改变极距d。灵敏度高，但非线性严重、量程小，适于微小位移（微米级）测量，常做成差动式。\n2. 变面积型：改变极板覆盖面积A。输出线性好、量程较大，适于较大的线位移和角位移测量。\n3. 变介质型：改变介质的介电常数ε或介质充填状态。适于液位、料位、介质厚度、湿度等测量。\n\n【解析补充】三种类型均基于 C = εA/d；变极距型灵敏度最高但非线性最大，变面积型线性最好。"}, {"id": "fc-short-09", "cat": "short", "tag": "简答 No.9 · Ch5", "q": "为什么变极距型电容传感器常采用差动结构？差动结构有哪些优点？", "a": "1. 单极式变极距型输出非线性严重：ΔC/C = (Δd/d)·1/(1 - Δd/d)，仅当Δd远小于d时才近似线性。\n2. 差动结构：动极板置于两个定极板之间，位移使一侧电容增大、另一侧减小，输出取两电容之差。\n3. 优点一：灵敏度提高一倍，ΔC/C ≈ 2Δd/d。\n4. 优点二：偶次非线性项相消，非线性误差大大减小。\n5. 优点三：温度、湿度、电源波动等共模干扰相互抵消。\n\n【解析补充】差动是电容式传感器最常用的结构形式，其思想同样适用于电感式传感器和应变电桥。"}, {"id": "fc-short-10", "cat": "short", "tag": "简答 No.10 · Ch6", "q": "什么是压电效应和逆压电效应？为什么压电式传感器不能测量静态量？", "a": "1. 压电效应（正压电效应）：某些电介质沿一定方向受力变形时内部极化，表面出现符号相反的电荷，电荷量与外力成正比，外力去除后电荷消失。\n2. 逆压电效应：对压电材料施加电场时，材料产生机械变形（电致伸缩）。\n3. 不能测静态量的原因：压电元件产生的电荷量很小，且元件本身存在泄漏电阻，测量回路不可避免地存在放电通道，电荷经放大器输入电阻逐渐泄漏，输出电压趋于零。\n4. 因此压电式传感器只能测量动态（变化）的力、振动、加速度等，不能测量恒定的静态量。\n\n【解析补充】配接电荷放大器可改善低频响应、扩展可用频带的下限，但仍无法测量真正的静态量（直流分量）。"}, {"id": "fc-short-11", "cat": "short", "tag": "简答 No.11 · Ch6", "q": "电荷放大器与电压放大器相比有什么优点？", "a": "1. 电荷放大器是带电容负反馈的高增益运算放大器，输出 Uo = -q/Cf，仅与电荷量q和反馈电容Cf有关。\n2. 优点一：输出（灵敏度）与电缆电容无关，电缆长度变化无需重新标定，适合远距离测量。\n3. 优点二：低频响应好，下限截止频率低，可测量变化较缓慢的信号。\n4. 缺点：电路较复杂、成本较高。\n\n【解析补充】电压放大器的输出与总电容 C = Ca + Cc + Ci 有关，其中电缆电容Cc随电缆长度变化，使灵敏度不稳定；这是电荷放大器成为压电传感器主流配接电路的原因。"}, {"id": "fc-short-12", "cat": "short", "tag": "简答 No.12 · Ch7", "q": "简述霍尔效应的原理，并说明霍尔电势的大小与哪些因素有关。", "a": "1. 原理：将半导体薄片置于磁场中，当控制电流方向与磁场方向垂直时，载流子受洛伦兹力作用向薄片一侧偏转并积累，在垂直于电流和磁场的方向上建立电场；当电场力与洛伦兹力平衡时，两侧面间形成稳定的霍尔电势。\n2. 表达式：UH = KHIB = (RH/d)·IB。\n3. 霍尔电势与控制电流I成正比，与磁感应强度B成正比。\n4. 霍尔灵敏度 KH = 1/(ned)：与载流子浓度n成反比（半导体载流子浓度低，霍尔效应显著），与薄片厚度d成反比（越薄灵敏度越高）。\n\n【解析补充】常用材料有锗、硅、砷化铟、锑化铟、砷化镓等；霍尔元件可测量磁场、电流、位移、转速等，也可构成霍尔开关。"}, {"id": "fc-short-13", "cat": "short", "tag": "简答 No.13 · Ch7", "q": "霍尔元件的主要误差有哪些？如何减小或补偿？", "a": "1. 零位误差：不等位电势——两霍尔电极装配不对称或材料电阻率不均，使两电极不位于同一等位面；寄生直流电势——控制电流为交流时，电极接触势垒的整流效应等引起。\n2. 温度误差：温度变化引起载流子浓度和迁移率变化，使霍尔电势及输入、输出电阻发生变化。\n3. 不等位电势的补偿：采用电桥平衡原理，在霍尔电极间接入调零补偿网络（调节平衡电阻）。\n4. 寄生直流电势的减小：改善电极接触（如氧化处理）、采用交流激励并适当提高激励频率。\n5. 温度误差的补偿：恒流源供电、合理选择负载电阻、接入热敏电阻补偿网络、恒温措施等。\n\n【解析补充】温度误差是霍尔元件最主要的误差来源，恒流供电结合热敏元件补偿是工程上最常用的方案。"}, {"id": "fc-short-14", "cat": "short", "tag": "简答 No.14 · Ch8", "q": "什么是外光电效应和内光电效应？各对应哪些典型光电器件？", "a": "1. 【外光电效应 · 逸出】物体受光照后，内部电子吸收光子能量（hν ≥ A，A为逸出功）而逸出物体表面向外发射的现象，遵循爱因斯坦光电方程。\n典型器件：光电管、光电倍增管（真空器件）。\n2. 【内光电效应 · 不逸出】光照使物体（半导体）的导电性能发生变化或产生电动势的现象。\n光电导效应：光照使半导体电阻率下降，典型器件为光敏电阻。\n光生伏特效应：光照在PN结产生光生电动势，典型器件为光电池、光敏二极管、光敏三极管。\n\n【解析补充】外光电效应器件响应快、灵敏度极高，但体积大、需高压电源；内光电效应器件为固态器件，体积小、使用方便，应用最广。"}, {"id": "fc-short-15", "cat": "short", "tag": "简答 No.15 · Ch8", "q": "简述光敏电阻、光敏二极管和光电池的工作原理及特点。", "a": "1. 光敏电阻：基于光电导效应。无光照时暗电阻很大，光照时激发出载流子、阻值显著下降。特点：无极性、结构简单、灵敏度高、价格低；但响应速度慢、光照特性线性较差，多用于开关量检测。\n2. 光敏二极管：PN结反向偏置使用。无光照时仅有很小的反向暗电流；光照产生光生载流子，反向电流随照度增大而增大。特点：线性好、响应速度快，适于光信号检测与光电耦合。\n3. 光电池：基于光生伏特效应，PN结受光照产生光生电动势，可直接对外输出电压，无需外加电源。特点：开路电压与照度呈非线性，短路电流与照度呈良好线性；既可作检测元件，也可作电源（如硅太阳能电池）。\n\n【解析补充】光敏三极管相当于光敏二极管与三极管放大电路的组合，灵敏度更高，但线性与响应速度稍差。"}], "questions": [{"id": "mcq-001", "type": "mcq", "num": 1, "chapter": 1, "stem": "根据国家标准GB/T 7665—2005，传感器的定义为：能感受被测量并按照一定规律转换成可用输出信号的器件或装置，通常由（　）组成。", "options": [{"key": "A", "text": "敏感元件和转换元件"}, {"key": "B", "text": "转换元件和转换电路"}, {"key": "C", "text": "敏感元件和转换电路"}, {"key": "D", "text": "敏感元件、转换元件和基本转换电路"}], "answer": "D", "explanation": "按国标定义，传感器通常由敏感元件、转换元件和基本转换电路三部分组成。敏感元件直接感受被测量，输出与被测量成确定关系的其他量；转换元件将敏感元件的输出转换为电参量；基本转换电路将电参量转换成便于传输和处理的电信号。", "source_slide": 4}, {"id": "mcq-002", "type": "mcq", "num": 2, "chapter": 1, "stem": "传感器中直接感受被测量，并输出与被测量成确定关系的其他量的元件是（　）。", "options": [{"key": "A", "text": "转换元件"}, {"key": "B", "text": "敏感元件"}, {"key": "C", "text": "基本转换电路"}, {"key": "D", "text": "信号放大器"}], "answer": "B", "explanation": "敏感元件是传感器的核心，直接感受被测量，其输出多为非电量；转换元件再把该输出转换为电参量。", "source_slide": 5}, {"id": "mcq-003", "type": "mcq", "num": 3, "chapter": 1, "stem": "位移、力、温度、加速度传感器是按（　）分类的。", "options": [{"key": "A", "text": "工作原理"}, {"key": "B", "text": "被测量（用途）"}, {"key": "C", "text": "输出信号形式"}, {"key": "D", "text": "能量转换关系"}], "answer": "B", "explanation": "按被测量分类可分为位移、力、温度、加速度、湿度等传感器；按工作原理分为电阻式、电感式、电容式等；按输出信号分为模拟式和数字式；按能量关系分为能量转换型和能量控制型。", "source_slide": 6}, {"id": "mcq-004", "type": "mcq", "num": 4, "chapter": 1, "stem": "电阻式、电感式、电容式、压电式传感器是按（　）分类的。", "options": [{"key": "A", "text": "被测量"}, {"key": "B", "text": "输出信号形式"}, {"key": "C", "text": "工作原理"}, {"key": "D", "text": "供电方式"}], "answer": "C", "explanation": "电阻式、电感式、电容式、压电式等是按传感器的工作原理（能量转换与传感机理）分类的，这也是教材章节划分的主要依据。", "source_slide": 7}, {"id": "mcq-005", "type": "mcq", "num": 5, "chapter": 1, "stem": "传感器在自动检测系统中处于（　）的地位。", "options": [{"key": "A", "text": "最前端的输入环节"}, {"key": "B", "text": "中间处理环节"}, {"key": "C", "text": "末端输出环节"}, {"key": "D", "text": "执行机构环节"}], "answer": "A", "explanation": "传感器是检测系统的第一个环节，负责从被测对象获取信息，其性能直接影响整个检测系统的精度与可靠性。", "source_slide": 8}, {"id": "mcq-006", "type": "mcq", "num": 6, "chapter": 1, "stem": "下列属于能量转换型（自源型、发电型）传感器的是（　）。", "options": [{"key": "A", "text": "电阻应变式"}, {"key": "B", "text": "电容式"}, {"key": "C", "text": "压电式"}, {"key": "D", "text": "电感式"}], "answer": "C", "explanation": "能量转换型传感器工作时不需要外部供电，由被测对象提供能量，如压电式、热电式、光电池式；电阻式、电感式、电容式属于能量控制型（他源型），需要辅助电源。", "source_slide": 9}, {"id": "mcq-007", "type": "mcq", "num": 7, "chapter": 1, "stem": "传感器的输出信号目前大多为（　）。", "options": [{"key": "A", "text": "电信号"}, {"key": "B", "text": "光信号"}, {"key": "C", "text": "机械信号"}, {"key": "D", "text": "声信号"}], "answer": "A", "explanation": "传感器的输出应为便于传输、转换和处理的可用信号，目前大多为电信号（电压、电流、电荷、电阻、电容、频率等）。", "source_slide": 10}, {"id": "mcq-008", "type": "mcq", "num": 8, "chapter": 1, "stem": "下列不属于传感器技术发展趋势的是（　）。", "options": [{"key": "A", "text": "微型化（MEMS）"}, {"key": "B", "text": "智能化"}, {"key": "C", "text": "网络化、无线化"}, {"key": "D", "text": "大体积、单一功能化"}], "answer": "D", "explanation": "传感器技术正朝着微型化、集成化、智能化、网络化、无线化、数字化方向发展，大体积、单一功能化与之相悖。", "source_slide": 11}, {"id": "mcq-009", "type": "mcq", "num": 9, "chapter": 1, "stem": "按国标命名规则，在「电阻应变式称重传感器」中，体现转换原理的部分是（　）。", "options": [{"key": "A", "text": "称重"}, {"key": "B", "text": "电阻应变"}, {"key": "C", "text": "传感器"}, {"key": "D", "text": "电阻应变式称重"}], "answer": "B", "explanation": "传感器命名一般由「被测量＋转换原理＋传感器」构成：「称重」是被测量，「电阻应变式」是转换原理，「传感器」是主题词。", "source_slide": 12}, {"id": "mcq-010", "type": "mcq", "num": 10, "chapter": 1, "stem": "关于敏感元件与转换元件的关系，下列说法正确的是（　）。", "options": [{"key": "A", "text": "敏感元件的输出一定是电信号"}, {"key": "B", "text": "有的传感器敏感元件与转换元件合二为一，如热电偶"}, {"key": "C", "text": "所有传感器都必须有独立的转换电路"}, {"key": "D", "text": "转换元件直接感受被测量"}], "answer": "B", "explanation": "热电偶、光电池等传感器的敏感元件与转换元件合为一体，直接输出电信号；敏感元件输出多为非电量，A错误；并非所有传感器都有独立转换电路，C错误；直接感受被测量的是敏感元件，D错误。", "source_slide": 13}, {"id": "mcq-011", "type": "mcq", "num": 11, "chapter": 2, "stem": "传感器的静态特性是指被测量处于（　）时，输出与输入之间的关系。", "options": [{"key": "A", "text": "稳定状态（不随时间变化）"}, {"key": "B", "text": "正弦变化状态"}, {"key": "C", "text": "随机变化状态"}, {"key": "D", "text": "快速跃变状态"}], "answer": "A", "explanation": "静态特性指被测量处于稳定（不随时间变化或变化极缓慢）状态时输出与输入的关系，主要指标有线性度、灵敏度、迟滞、重复性、分辨率、稳定性、漂移等。", "source_slide": 15}, {"id": "mcq-012", "type": "mcq", "num": 12, "chapter": 2, "stem": "传感器在稳态下，输出量增量Δy与引起该增量的输入量增量Δx之比称为（　）。", "options": [{"key": "A", "text": "线性度"}, {"key": "B", "text": "灵敏度"}, {"key": "C", "text": "迟滞"}, {"key": "D", "text": "重复性"}], "answer": "B", "explanation": "灵敏度S=Δy/Δx。线性传感器的灵敏度为常数（拟合直线斜率），非线性传感器的灵敏度随输入量变化。", "source_slide": 16}, {"id": "mcq-013", "type": "mcq", "num": 13, "chapter": 2, "stem": "传感器的线性度（非线性误差）通常定义为（　）。", "options": [{"key": "A", "text": "校准曲线与拟合直线间的最大偏差与满量程输出值之比"}, {"key": "B", "text": "输出量与输入量之比"}, {"key": "C", "text": "正反行程输出之差与满量程之比"}, {"key": "D", "text": "多次测量输出标准差与满量程之比"}], "answer": "A", "explanation": "线性度γL=±ΔLmax/YFS×100%，即校准曲线与拟合直线的最大偏差与满量程输出之比，拟合直线常用最小二乘法求得。", "source_slide": 17}, {"id": "mcq-014", "type": "mcq", "num": 14, "chapter": 2, "stem": "传感器在输入量由小增大（正行程）和由大减小（反行程）过程中，输入—输出曲线不重合的现象称为（　）。", "options": [{"key": "A", "text": "重复性"}, {"key": "B", "text": "迟滞（回差）"}, {"key": "C", "text": "漂移"}, {"key": "D", "text": "非线性"}], "answer": "B", "explanation": "迟滞主要由敏感材料的物理性质引起（如弹性元件的弹性滞后、磁性材料的磁滞），迟滞误差取正反行程最大差值与满量程输出之比。", "source_slide": 18}, {"id": "mcq-015", "type": "mcq", "num": 15, "chapter": 2, "stem": "在相同工作条件下，对同一被测量进行多次连续测量，传感器输出不一致的程度称为（　）。", "options": [{"key": "A", "text": "迟滞"}, {"key": "B", "text": "重复性"}, {"key": "C", "text": "灵敏度"}, {"key": "D", "text": "稳定性"}], "answer": "B", "explanation": "重复性反映同一方向全量程多次测量时输出的一致程度，是衡量传感器随机误差大小的指标，常用正反行程多次测量的不重复偏差表示。", "source_slide": 19}, {"id": "mcq-016", "type": "mcq", "num": 16, "chapter": 2, "stem": "传感器可能检测出的被测量的最小变化量称为（　）。", "options": [{"key": "A", "text": "灵敏度"}, {"key": "B", "text": "分辨率（分辨力）"}, {"key": "C", "text": "精确度"}, {"key": "D", "text": "量程"}], "answer": "B", "explanation": "分辨率指传感器能检测到的输入量最小变化量；灵敏度反映输出对输入变化的响应程度，两者概念不同，不能混淆。", "source_slide": 20}, {"id": "mcq-017", "type": "mcq", "num": 17, "chapter": 2, "stem": "一阶传感器的动态响应速度主要取决于（　）。", "options": [{"key": "A", "text": "时间常数τ，τ越小响应越快"}, {"key": "B", "text": "时间常数τ，τ越大响应越快"}, {"key": "C", "text": "固有频率"}, {"key": "D", "text": "阻尼比"}], "answer": "A", "explanation": "一阶系统的阶跃响应由时间常数τ决定，τ越小，输出达到稳态越快，动态特性越好。", "source_slide": 21}, {"id": "mcq-018", "type": "mcq", "num": 18, "chapter": 2, "stem": "二阶传感器要获得较为满意的动态响应，阻尼比ζ一般取（　）。", "options": [{"key": "A", "text": "0.1～0.2"}, {"key": "B", "text": "0.6～0.7（常取0.707）"}, {"key": "C", "text": "1.2～1.5"}, {"key": "D", "text": "2.0以上"}], "answer": "B", "explanation": "ζ≈0.707（最佳阻尼比）时，阶跃响应超调量小、过渡过程时间短，幅频特性平坦段最宽，动态误差较小。", "source_slide": 22}, {"id": "mcq-019", "type": "mcq", "num": 19, "chapter": 2, "stem": "为保证动态测量精度，传感器的固有频率与被测信号最高频率的关系应满足（　）。", "options": [{"key": "A", "text": "固有频率远高于被测信号最高频率"}, {"key": "B", "text": "固有频率远低于被测信号最高频率"}, {"key": "C", "text": "两者相等"}, {"key": "D", "text": "无任何要求"}], "answer": "A", "explanation": "固有频率越高，工作频带越宽。一般要求传感器固有频率为被测信号最高频率的5～10倍以上，以减小动态误差、避免共振。", "source_slide": 23}, {"id": "mcq-020", "type": "mcq", "num": 20, "chapter": 2, "stem": "在输入量为零时，传感器输出随时间缓慢变化的现象称为（　）。", "options": [{"key": "A", "text": "零点漂移（零漂）"}, {"key": "B", "text": "迟滞"}, {"key": "C", "text": "重复性误差"}, {"key": "D", "text": "过载"}], "answer": "A", "explanation": "零漂指零输入下输出随时间的缓慢变化；由环境温度变化引起的漂移称温漂，两者都属于漂移现象，反映传感器的稳定性。", "source_slide": 24}, {"id": "mcq-021", "type": "mcq", "num": 21, "chapter": 3, "stem": "金属丝受力拉伸产生应变时，其电阻变化的根本原因是（　）。", "options": [{"key": "A", "text": "电阻率发生变化"}, {"key": "B", "text": "几何尺寸（长度、截面积）发生变化"}, {"key": "C", "text": "温度发生变化"}, {"key": "D", "text": "材料发生相变"}], "answer": "B", "explanation": "由R=ρL/A可知，金属丝拉伸时L增大、A减小，几何尺寸变化是金属应变片电阻变化的主要原因（几何效应为主）；电阻率变化（压阻效应）则是半导体应变片的主要原因。", "source_slide": 26}, {"id": "mcq-022", "type": "mcq", "num": 22, "chapter": 3, "stem": "电阻应变片灵敏系数K的物理意义是（　）。", "options": [{"key": "A", "text": "单位应变引起的电阻相对变化"}, {"key": "B", "text": "单位电阻变化引起的应变"}, {"key": "C", "text": "输出电压与输入电压之比"}, {"key": "D", "text": "电阻值与应变之比"}], "answer": "A", "explanation": "K=(ΔR/R)/ε，即单位应变引起的电阻相对变化率。金属应变片K≈2左右，主要由几何效应(1+2μ)决定。", "source_slide": 27}, {"id": "mcq-023", "type": "mcq", "num": 23, "chapter": 3, "stem": "金属电阻丝受拉伸时，其电阻值将（　）。", "options": [{"key": "A", "text": "增大"}, {"key": "B", "text": "减小"}, {"key": "C", "text": "不变"}, {"key": "D", "text": "先减小后增大"}], "answer": "A", "explanation": "拉伸时长度L增大、截面积A减小，由R=ρL/A可知电阻增大；受压缩时相反。", "source_slide": 28}, {"id": "mcq-024", "type": "mcq", "num": 24, "chapter": 3, "stem": "半导体应变片的工作原理基于（　），其灵敏系数比金属应变片约大（　）。", "options": [{"key": "A", "text": "应变效应；10倍"}, {"key": "B", "text": "压阻效应；50～100倍"}, {"key": "C", "text": "压电效应；2倍"}, {"key": "D", "text": "霍尔效应；1000倍"}], "answer": "B", "explanation": "半导体应变片基于压阻效应（电阻率随应力显著变化），灵敏系数可达100～200，比金属应变片（约2）大50～100倍，但温度稳定性较差、非线性较大。", "source_slide": 29}, {"id": "mcq-025", "type": "mcq", "num": 25, "chapter": 3, "stem": "设单臂电桥的输出灵敏度为S，则半桥（双臂差动）和全桥（四臂差动）的输出灵敏度分别为（　）。", "options": [{"key": "A", "text": "2S、4S"}, {"key": "B", "text": "S、2S"}, {"key": "C", "text": "2S、3S"}, {"key": "D", "text": "4S、8S"}], "answer": "A", "explanation": "差动工作时半桥输出为单臂的2倍，全桥输出为单臂的4倍，即单臂:半桥:全桥=1:2:4。", "source_slide": 30}, {"id": "mcq-026", "type": "mcq", "num": 26, "chapter": 3, "stem": "采用全桥差动接法（相邻臂应变极性相反、相对臂极性相同）的主要优点是（　）。", "options": [{"key": "A", "text": "灵敏度最高，且能消除非线性误差并具有温度自补偿作用"}, {"key": "B", "text": "节省应变片数量"}, {"key": "C", "text": "供电电压可以任意加大"}, {"key": "D", "text": "不需要测量电路"}], "answer": "A", "explanation": "全桥差动使输出灵敏度提高4倍，各桥臂的非线性项相互抵消使输出线性化，温度等共模干扰在桥路中自动抵消。", "source_slide": 31}, {"id": "mcq-027", "type": "mcq", "num": 27, "chapter": 3, "stem": "应变测量中为补偿温度影响，常在工作应变片旁接入一个（　）。", "options": [{"key": "A", "text": "参数与工作片相同、不感受应变的补偿片，接在相邻桥臂"}, {"key": "B", "text": "参数与工作片相同、感受应变的应变片，接在相对桥臂"}, {"key": "C", "text": "大阻值电阻，接在对角线上"}, {"key": "D", "text": "电容，接在任意桥臂"}], "answer": "A", "explanation": "桥路补偿法：补偿片与工作片参数相同、处于同一温度场但不感受应变，两者接在电桥相邻臂上，温度引起的电阻变化相互抵消。", "source_slide": 32}, {"id": "mcq-028", "type": "mcq", "num": 28, "chapter": 3, "stem": "金属应变片的灵敏系数K主要由（　）决定。", "options": [{"key": "A", "text": "应变片基底材料"}, {"key": "B", "text": "金属丝材料的泊松比与电阻率相对变化"}, {"key": "C", "text": "粘结剂种类"}, {"key": "D", "text": "引线长度"}], "answer": "B", "explanation": "K=(ΔR/R)/ε=(1+2μ)+Δρ/(ρε)，前项为几何效应（与泊松比μ有关），后项为电阻率效应，均由金属材料特性决定。", "source_slide": 33}, {"id": "mcq-029", "type": "mcq", "num": 29, "chapter": 3, "stem": "电阻应变片的测量电路通常采用（　）。", "options": [{"key": "A", "text": "惠斯通电桥"}, {"key": "B", "text": "谐振电路"}, {"key": "C", "text": "积分电路"}, {"key": "D", "text": "整流滤波电路"}], "answer": "A", "explanation": "电桥电路能把微小的电阻相对变化转换为电压输出，配合差动接法可提高灵敏度、抑制共模干扰，是应变测量的标准电路。", "source_slide": 34}, {"id": "mcq-030", "type": "mcq", "num": 30, "chapter": 3, "stem": "与直流电桥相比，交流电桥的主要优点是（　）。", "options": [{"key": "A", "text": "结构更简单"}, {"key": "B", "text": "便于载波调制放大，可避免直流放大器的零点漂移，抗干扰能力强"}, {"key": "C", "text": "灵敏度必然更低"}, {"key": "D", "text": "不需要电源"}], "answer": "B", "explanation": "交流电桥用载波供电，输出为调幅波，经交流放大后检波，避免了直流放大的零漂问题并抑制工频干扰；但需解决分布电容、电感引起的平衡问题。", "source_slide": 35}, {"id": "mcq-031", "type": "mcq", "num": 31, "chapter": 3, "stem": "电阻应变片主要由敏感栅、基底、盖层、粘结剂和引线组成，其中将构件表面应变传递给敏感栅并起绝缘作用的是（　）。", "options": [{"key": "A", "text": "敏感栅"}, {"key": "B", "text": "基底"}, {"key": "C", "text": "盖层"}, {"key": "D", "text": "引线"}], "answer": "B", "explanation": "基底固定敏感栅并将其与弹性构件绝缘，同时把构件表面应变传递给敏感栅；粘结剂把应变片粘贴到构件上；敏感栅是实现应变—电阻转换的核心。", "source_slide": 36}, {"id": "mcq-032", "type": "mcq", "num": 32, "chapter": 3, "stem": "应变片敏感栅常用的材料是（　）。", "options": [{"key": "A", "text": "康铜、镍铬合金等电阻合金"}, {"key": "B", "text": "纯铜"}, {"key": "C", "text": "橡胶"}, {"key": "D", "text": "陶瓷绝缘材料"}], "answer": "A", "explanation": "敏感栅材料要求灵敏系数大而稳定、电阻率高、电阻温度系数小、耐氧化、焊接性好，常用康铜（铜镍合金）、镍铬合金、铁铬铝合金、铂钨合金等。", "source_slide": 37}, {"id": "mcq-033", "type": "mcq", "num": 33, "chapter": 3, "stem": "金属应变片灵敏系数K≈2，其数值主要由（　）决定。", "options": [{"key": "A", "text": "几何效应(1+2μ)项"}, {"key": "B", "text": "电阻率相对变化项"}, {"key": "C", "text": "基底厚度"}, {"key": "D", "text": "粘结剂弹性"}], "answer": "A", "explanation": "K=(1+2μ)+Δρ/(ρε)。金属材料的电阻率相对变化项很小，K主要由几何效应(1+2μ)决定（μ≈0.3时1+2μ≈1.6，加上较小的电阻率项后K≈2）。", "source_slide": 38}, {"id": "mcq-034", "type": "mcq", "num": 34, "chapter": 3, "stem": "应变片敏感栅圆弧（转弯）段感受垂直于应变片轴线方向的应变，使灵敏系数减小，这种现象称为（　）。", "options": [{"key": "A", "text": "横向效应"}, {"key": "B", "text": "纵向效应"}, {"key": "C", "text": "趋肤效应"}, {"key": "D", "text": "边缘效应"}], "answer": "A", "explanation": "敏感栅由轴向直线段和横向圆弧段组成，圆弧段感受横向应变，其电阻变化与轴向段相反，部分抵消轴向输出，使应变片灵敏系数低于单丝灵敏系数，称为横向效应；栅越短、圆弧段占比越大，横向效应越显著。", "source_slide": 39}, {"id": "mcq-035", "type": "mcq", "num": 35, "chapter": 3, "stem": "与丝式应变片相比，箔式应变片的主要优点是（　）。", "options": [{"key": "A", "text": "散热条件好、允许较大工作电流、蠕变和机械滞后小、尺寸精确、便于批量生产"}, {"key": "B", "text": "灵敏系数大得多"}, {"key": "C", "text": "不需要粘贴"}, {"key": "D", "text": "只能测量静态应变"}], "answer": "A", "explanation": "箔式应变片用光刻腐蚀工艺制成，栅箔薄而宽、散热好、允许通过较大电流（输出可加大）、疲劳寿命长、蠕变与滞后小、横向效应也较小，是目前应用最广的应变片形式。", "source_slide": 40}, {"id": "mcq-036", "type": "mcq", "num": 36, "chapter": 3, "stem": "应变片的应变极限是指（　）。", "options": [{"key": "A", "text": "指示应变与真实应变的相对误差达到规定值（如10%）时的真实应变值"}, {"key": "B", "text": "应变片断裂时的应变值"}, {"key": "C", "text": "灵敏系数达到最大时的应变"}, {"key": "D", "text": "温度极限对应的应变"}], "answer": "A", "explanation": "应变极限衡量应变片测量大应变的能力：在一定温度下，指示应变与真实应变的相对误差超过规定值（通常10%）时对应的真实应变值，主要受粘结剂和基底传递应变的能力限制。", "source_slide": 41}, {"id": "mcq-037", "type": "mcq", "num": 37, "chapter": 3, "stem": "动态应变测量中，应变片栅长L的选择原则是（　）。", "options": [{"key": "A", "text": "栅长应远小于应变波波长（一般取L≤λ/10～λ/20）"}, {"key": "B", "text": "栅长越大测量越准确"}, {"key": "C", "text": "栅长与应变波波长无关"}, {"key": "D", "text": "栅长必须等于应变波波长"}], "answer": "A", "explanation": "应变片输出是栅长范围内的平均应变。动态应变以波的形式沿构件传播，栅长过长时平均应变与瞬时真实应变偏差增大，一般要求栅长为应变波波长的1/10～1/20。", "source_slide": 42}, {"id": "mcq-038", "type": "mcq", "num": 38, "chapter": 3, "stem": "应变片最常用的标准阻值是（　）。", "options": [{"key": "A", "text": "120Ω和350Ω"}, {"key": "B", "text": "1Ω"}, {"key": "C", "text": "10kΩ"}, {"key": "D", "text": "1MΩ"}], "answer": "A", "explanation": "应变片常用阻值有60、120、200、350、500、1000Ω等系列，其中120Ω和350Ω最为常用，便于与电桥和二次仪表匹配。", "source_slide": 43}, {"id": "mcq-039", "type": "mcq", "num": 39, "chapter": 3, "stem": "直流惠斯通电桥的平衡条件是（　）。", "options": [{"key": "A", "text": "相对两桥臂电阻乘积相等（R1R3=R2R4）"}, {"key": "B", "text": "相邻两桥臂电阻相等"}, {"key": "C", "text": "四个桥臂电阻全部相等"}, {"key": "D", "text": "对角线电阻之和相等"}], "answer": "A", "explanation": "电桥平衡时对角输出为零，平衡条件为相对桥臂电阻乘积相等R1R3=R2R4；交流电桥除幅值条件外还需满足电抗（虚部）平衡条件。", "source_slide": 44}, {"id": "mcq-040", "type": "mcq", "num": 40, "chapter": 3, "stem": "单臂电桥（仅一臂接应变片）在ΔR≪R时，其输出电压近似为（　）。", "options": [{"key": "A", "text": "Uo≈U·ΔR/(4R)"}, {"key": "B", "text": "Uo≈U·ΔR/R"}, {"key": "C", "text": "Uo≈U·ΔR/(2R)"}, {"key": "D", "text": "Uo≈4U·ΔR/R"}], "answer": "A", "explanation": "单臂电桥Uo=U·ΔR/(4R+2ΔR)，当ΔR≪R时分母中2ΔR可略去，近似线性化为Uo≈U·ΔR/(4R)。", "source_slide": 45}, {"id": "mcq-041", "type": "mcq", "num": 41, "chapter": 3, "stem": "单臂电桥的非线性误差近似与（　）成正比。", "options": [{"key": "A", "text": "电阻相对变化ΔR/R"}, {"key": "B", "text": "供电电压U"}, {"key": "C", "text": "桥臂电阻R"}, {"key": "D", "text": "环境温度"}], "answer": "A", "explanation": "单臂电桥非线性误差γ≈ΔR/(2R)，与电阻相对变化量成正比；采用半桥、全桥差动接法后非线性项相互抵消，误差基本消除。", "source_slide": 46}, {"id": "mcq-042", "type": "mcq", "num": 42, "chapter": 3, "stem": "下列不能提高应变电桥输出灵敏度的措施是（　）。", "options": [{"key": "A", "text": "减小供电电压"}, {"key": "B", "text": "采用全桥差动接法"}, {"key": "C", "text": "选用灵敏系数更大的应变片"}, {"key": "D", "text": "在允许功耗内适当提高供电电压"}], "answer": "A", "explanation": "电桥输出与供电电压、差动桥臂数和灵敏系数成正比；减小供电电压只会降低灵敏度，且供电电压受应变片允许功耗（自热）限制不能任意提高。", "source_slide": 47}, {"id": "mcq-043", "type": "mcq", "num": 43, "chapter": 3, "stem": "应变测量电桥采用恒流源供电（代替恒压源）的主要优点是（　）。", "options": [{"key": "A", "text": "桥臂电阻随温度变化对输出的影响小，温度稳定性好"}, {"key": "B", "text": "输出灵敏度更高"}, {"key": "C", "text": "可以不用应变片"}, {"key": "D", "text": "电路更简单"}], "answer": "A", "explanation": "恒流源供电时，桥臂电阻随温度的变化对输出电压的影响被显著抑制，温度稳定性好；其输出灵敏度略低于恒压源供电。", "source_slide": 48}, {"id": "mcq-044", "type": "mcq", "num": 44, "chapter": 3, "stem": "柱（筒）式应变力传感器中，应变片的典型粘贴与接桥方式是（　）。", "options": [{"key": "A", "text": "沿轴向和周向分别贴片，接入电桥相邻臂组成差动电桥"}, {"key": "B", "text": "只贴一片应变片"}, {"key": "C", "text": "全部贴在传感器外壳上"}, {"key": "D", "text": "任意方向粘贴并接成串联电路"}], "answer": "A", "explanation": "圆柱受轴向力时，轴向应变εx与周向应变εy=-μεx极性相反，将轴向片与周向片接入相邻桥臂构成差动，灵敏度提高（1+μ）倍并实现温度补偿。", "source_slide": 49}, {"id": "mcq-045", "type": "mcq", "num": 45, "chapter": 3, "stem": "应变式加速度传感器的组成与原理是（　）。", "options": [{"key": "A", "text": "质量块—弹性悬臂梁—应变片：惯性力使梁变形，应变与加速度成正比"}, {"key": "B", "text": "直接粘贴在被测物体上测量位移"}, {"key": "C", "text": "利用压电元件产生电荷"}, {"key": "D", "text": "利用霍尔元件测量磁场"}], "answer": "A", "explanation": "应变式加速度传感器由质量块、悬臂梁和应变片组成。加速度a产生惯性力F=ma使梁弯曲，梁根部应变与加速度成正比，应变片输出电信号，属惯性式传感器，适合测量较低频振动。", "source_slide": 50}, {"id": "mcq-046", "type": "mcq", "num": 46, "chapter": 3, "stem": "应变片温度误差的来源是（　）。", "options": [{"key": "A", "text": "敏感栅电阻温度效应，以及敏感栅与试件线膨胀系数不同引起的附加变形"}, {"key": "B", "text": "供电电压波动"}, {"key": "C", "text": "应变片栅长过长"}, {"key": "D", "text": "电桥不平衡"}], "answer": "A", "explanation": "温度引起电阻变化的原因：①敏感栅材料电阻率随温度变化（电阻温度系数）；②敏感栅与试件线膨胀系数不同，温度变化时产生附加应变。两者叠加形成虚假输出，须补偿。", "source_slide": 51}, {"id": "mcq-047", "type": "mcq", "num": 47, "chapter": 3, "stem": "温度自补偿应变片的补偿原理是（　）。", "options": [{"key": "A", "text": "选择敏感栅材料（或组合丝材），使电阻温度效应与线膨胀失配效应相互抵消"}, {"key": "B", "text": "增大灵敏系数"}, {"key": "C", "text": "采用双金属片开关"}, {"key": "D", "text": "对应变片加热恒温"}], "answer": "A", "explanation": "温度自补偿应变片通过选择合适的敏感栅材料及合金成分，使电阻温度系数引起的电阻变化与线膨胀失配引起的附加应变效应大小相等、符号相反，实现自身温度补偿。", "source_slide": 52}, {"id": "mcq-048", "type": "mcq", "num": 48, "chapter": 3, "stem": "扩散硅压阻式压力传感器的核心结构是（　）。", "options": [{"key": "A", "text": "在硅杯膜片上用扩散工艺制作四个压敏电阻并接成惠斯通电桥"}, {"key": "B", "text": "金属应变片粘贴在钢质膜片上"}, {"key": "C", "text": "可变极距电容极板"}, {"key": "D", "text": "压电石英晶片"}], "answer": "A", "explanation": "扩散硅压阻式传感器在硅杯膜片上沿应力敏感方向扩散（注入）四个等值电阻，膜片受压时四臂电阻差动变化（两增两减），接成全桥输出；一体化结构无粘贴层，滞后与蠕变小。", "source_slide": 53}, {"id": "mcq-049", "type": "mcq", "num": 49, "chapter": 3, "stem": "与粘贴式应变传感器相比，扩散硅压阻式传感器的突出优点是（　）。", "options": [{"key": "A", "text": "灵敏度高（灵敏系数大50～100倍）、体积小、无粘贴层引起的蠕变与滞后"}, {"key": "B", "text": "温度稳定性更好"}, {"key": "C", "text": "成本更低"}, {"key": "D", "text": "不需要激励电源"}], "answer": "A", "explanation": "半导体压阻效应灵敏系数大，扩散硅传感器灵敏度高、尺寸小、频响高、无粘贴层；但温度稳定性较差，需温度补偿，成本也较高，其余选项均错误。", "source_slide": 54}, {"id": "mcq-050", "type": "mcq", "num": 50, "chapter": 3, "stem": "应变式传感器中弹性元件的作用是（　）。", "options": [{"key": "A", "text": "把被测量（力、压力、扭矩等）转换为与被测量成比例的应变"}, {"key": "B", "text": "把应变直接转换为电压"}, {"key": "C", "text": "放大电桥输出信号"}, {"key": "D", "text": "补偿应变片的温度误差"}], "answer": "A", "explanation": "弹性元件（柱、筒、梁、环、膜片等）直接承受被测量并产生与被测量成确定比例关系的应变，是应变式传感器把非电量转换为应变的第一个环节；应变—电阻转换由应变片完成。", "source_slide": 55}, {"id": "mcq-051", "type": "mcq", "num": 51, "chapter": 4, "stem": "变间隙式自感传感器的电感L与气隙δ的关系是（　）。", "options": [{"key": "A", "text": "L与δ成正比"}, {"key": "B", "text": "L与δ成反比"}, {"key": "C", "text": "L与δ²成正比"}, {"key": "D", "text": "L与δ无关"}], "answer": "B", "explanation": "L=N²μ₀S/(2δ)，电感与气隙厚度成反比，输入—输出关系为双曲线，非线性严重，只适于微小位移测量。", "source_slide": 57}, {"id": "mcq-052", "type": "mcq", "num": 52, "chapter": 4, "stem": "变间隙式自感传感器的灵敏度（ΔL/Δδ）与气隙δ的关系是（　）。", "options": [{"key": "A", "text": "与δ成正比"}, {"key": "B", "text": "与δ成反比"}, {"key": "C", "text": "与δ²成反比"}, {"key": "D", "text": "与δ无关"}], "answer": "C", "explanation": "K=ΔL/Δδ=N²μ₀S/(2δ²)，灵敏度与气隙厚度的平方成反比：δ越小灵敏度越高，但非线性越严重，故初始气隙不宜过小。", "source_slide": 58}, {"id": "mcq-053", "type": "mcq", "num": 53, "chapter": 4, "stem": "改善变间隙式自感传感器非线性的有效措施是（　）。", "options": [{"key": "A", "text": "增大初始气隙"}, {"key": "B", "text": "采用差动结构"}, {"key": "C", "text": "减小铁芯截面积"}, {"key": "D", "text": "增大线圈电流"}], "answer": "B", "explanation": "差动结构中两线圈电感一增一减，总输出为两者之差，灵敏度提高一倍，非线性误差中的偶次项相互抵消，线性显著改善。", "source_slide": 59}, {"id": "mcq-054", "type": "mcq", "num": 54, "chapter": 4, "stem": "差动式自感传感器与单极式相比，下列说法错误的是（　）。", "options": [{"key": "A", "text": "灵敏度提高一倍"}, {"key": "B", "text": "非线性误差减小"}, {"key": "C", "text": "对温度、电源波动等共模干扰的抵抗能力增强"}, {"key": "D", "text": "灵敏度降低一半"}], "answer": "D", "explanation": "差动结构灵敏度提高一倍而非降低，同时非线性误差显著减小、共模干扰相互抵消，故D说法错误。", "source_slide": 60}, {"id": "mcq-055", "type": "mcq", "num": 55, "chapter": 4, "stem": "螺管式自感传感器的主要特点是（　）。", "options": [{"key": "A", "text": "灵敏度较低，但量程大、结构简单、制造装配方便"}, {"key": "B", "text": "灵敏度最高、量程最小"}, {"key": "C", "text": "只能测量微米级位移"}, {"key": "D", "text": "必须使用铁磁性衔铁且不能接成差动形式"}], "answer": "A", "explanation": "螺管式（螺管插铁型）灵敏度比变隙式低，但示值范围大、自由行程可任意安排、结构简单、便于制造，应用广泛。", "source_slide": 61}, {"id": "mcq-056", "type": "mcq", "num": 56, "chapter": 4, "stem": "差动变压器式传感器的工作原理基于（　）。", "options": [{"key": "A", "text": "自感原理"}, {"key": "B", "text": "互感原理（变压器原理）"}, {"key": "C", "text": "电涡流原理"}, {"key": "D", "text": "压电原理"}], "answer": "B", "explanation": "差动变压器由初级线圈、两个反向串联的次级线圈和活动衔铁组成，衔铁移动改变初次级间的互感，使两个次级电压一增一减，总输出为两者之差。", "source_slide": 62}, {"id": "mcq-057", "type": "mcq", "num": 57, "chapter": 4, "stem": "差动变压器的零位电压是指（　）。", "options": [{"key": "A", "text": "激励电源电压"}, {"key": "B", "text": "衔铁处于中间（零位）位置时，理想输出应为零而实际存在的残余电压"}, {"key": "C", "text": "负载上的电压降"}, {"key": "D", "text": "次级线圈的最大输出电压"}], "answer": "B", "explanation": "由于两个次级线圈参数与几何尺寸不完全对称、初级线圈铜损电阻、导磁材料不均匀、分布电容及激励电压含高次谐波等原因，衔铁居中时输出不为零。零位电压含基波正交分量和以三次谐波为主的高次谐波，需用相敏检波与补偿电路消除。", "source_slide": 63}, {"id": "mcq-058", "type": "mcq", "num": 58, "chapter": 4, "stem": "电涡流式传感器的工作原理是（　）。", "options": [{"key": "A", "text": "金属导体置于交变磁场中产生感应涡流，涡流磁场使线圈等效阻抗发生变化"}, {"key": "B", "text": "半导体霍尔效应"}, {"key": "C", "text": "光电导效应"}, {"key": "D", "text": "压阻效应"}], "answer": "A", "explanation": "高频激励电流使线圈产生交变磁场，靠近的金属导体内感应出电涡流，涡流的反磁场改变线圈的等效阻抗（电感、Q值、等效电阻），据此可实现位移、振动等测量。", "source_slide": 64}, {"id": "mcq-059", "type": "mcq", "num": 59, "chapter": 4, "stem": "电涡流的渗透深度与激励频率的关系是（　）。", "options": [{"key": "A", "text": "频率越高，渗透（趋肤）深度越浅"}, {"key": "B", "text": "频率越高，渗透深度越深"}, {"key": "C", "text": "与频率无关"}, {"key": "D", "text": "频率越低，渗透深度越浅"}], "answer": "A", "explanation": "由趋肤效应，涡流渗透深度h∝1/√f。高频（反射式）适合测量位移、振动等表面量；低频（透射式）可测量金属厚度。", "source_slide": 65}, {"id": "mcq-060", "type": "mcq", "num": 60, "chapter": 4, "stem": "下列材料中，不能直接用电涡流式传感器测量的是（　）。", "options": [{"key": "A", "text": "钢"}, {"key": "B", "text": "铝"}, {"key": "C", "text": "铜"}, {"key": "D", "text": "塑料"}], "answer": "D", "explanation": "电涡流传感器的被测对象必须是金属导体（导电材料），塑料等绝缘材料不产生涡流，不能直接测量。", "source_slide": 66}, {"id": "mcq-061", "type": "mcq", "num": 61, "chapter": 5, "stem": "平板电容器的电容量表达式为（　）。", "options": [{"key": "A", "text": "C=εA/d"}, {"key": "B", "text": "C=εd/A"}, {"key": "C", "text": "C=Ad/ε"}, {"key": "D", "text": "C=ε/(Ad)"}], "answer": "A", "explanation": "C=εA/d，其中ε为极板间介质的介电常数，A为极板覆盖面积，d为极距。改变任一参数即构成一类电容传感器：变极距型、变面积型、变介质型。", "source_slide": 68}, {"id": "mcq-062", "type": "mcq", "num": 62, "chapter": 5, "stem": "变极距型电容传感器的灵敏度（|dC/dd|）与极距d的关系是（　）。", "options": [{"key": "A", "text": "与d成正比"}, {"key": "B", "text": "与d成反比"}, {"key": "C", "text": "与d²成反比"}, {"key": "D", "text": "与d无关"}], "answer": "C", "explanation": "|dC/dd|=εA/d²，灵敏度与极距平方成反比。d越小灵敏度越高，但由ΔC/C≈(Δd/d)·1/(1-Δd/d)可知非线性越严重，故极距不能太小，常配差动结构改善线性。", "source_slide": 69}, {"id": "mcq-063", "type": "mcq", "num": 63, "chapter": 5, "stem": "变极距型电容传感器的输入—输出关系是（　）。", "options": [{"key": "A", "text": "线性关系"}, {"key": "B", "text": "非线性（双曲线）关系"}, {"key": "C", "text": "平方关系"}, {"key": "D", "text": "指数关系"}], "answer": "B", "explanation": "C=εA/d，C与d成反比（双曲线关系），是非线性的；只有当Δd/d很小时才近似线性，因此变极距型只适于微小位移测量。", "source_slide": 70}, {"id": "mcq-064", "type": "mcq", "num": 64, "chapter": 5, "stem": "变面积型电容传感器的输出电容与位移的关系是（　）。", "options": [{"key": "A", "text": "线性关系"}, {"key": "B", "text": "双曲线关系"}, {"key": "C", "text": "平方关系"}, {"key": "D", "text": "对数关系"}], "answer": "A", "explanation": "线位移变面积型C=εbx/d，电容与位移成线性关系，量程可较大，但灵敏度较低且为常数。", "source_slide": 71}, {"id": "mcq-065", "type": "mcq", "num": 65, "chapter": 5, "stem": "差动式变极距型电容传感器与单个（单极式）相比，其（　）。", "options": [{"key": "A", "text": "灵敏度提高一倍，非线性误差大大减小"}, {"key": "B", "text": "灵敏度降低一半"}, {"key": "C", "text": "灵敏度不变"}, {"key": "D", "text": "灵敏度提高四倍"}], "answer": "A", "explanation": "差动结构输出为两电容变化之差，灵敏度提高一倍；高次非线性项相互抵消，线性度显著改善，还能补偿温度等共模干扰。", "source_slide": 72}, {"id": "mcq-066", "type": "mcq", "num": 66, "chapter": 5, "stem": "电容传感器采用运算放大器式测量电路时，其突出优点是（　）。", "options": [{"key": "A", "text": "输出电压与极距（位移）成线性关系，克服了变极距型的非线性"}, {"key": "B", "text": "输出电压与电容成正比"}, {"key": "C", "text": "不需要交流电源"}, {"key": "D", "text": "能消除所有干扰"}], "answer": "A", "explanation": "固定电容C接输入回路、传感器电容Cx接反馈回路时，Uo=-Ui·C/Cx=-Ui·C·d/(εA)，输出与极距d成线性关系，从原理上解决了变极距型的非线性问题。", "source_slide": 73}, {"id": "mcq-067", "type": "mcq", "num": 67, "chapter": 5, "stem": "电容式传感器的主要缺点是（　）。", "options": [{"key": "A", "text": "寄生电容影响大、输出阻抗高、易受干扰"}, {"key": "B", "text": "灵敏度必然很低"}, {"key": "C", "text": "结构复杂、成本极高"}, {"key": "D", "text": "不能实现非接触测量"}], "answer": "A", "explanation": "电容传感器本身电容量小（几pF至几百pF），输出阻抗高，引线电缆等寄生电容影响大，需采取屏蔽、驱动电缆等措施；它结构简单、灵敏度高、可实现非接触测量，其余选项均不成立。", "source_slide": 74}, {"id": "mcq-068", "type": "mcq", "num": 68, "chapter": 5, "stem": "下列不属于电容式传感器优点的是（　）。", "options": [{"key": "A", "text": "结构简单、温度稳定性好"}, {"key": "B", "text": "动态响应好、功耗小"}, {"key": "C", "text": "可非接触测量、适应性强"}, {"key": "D", "text": "输出阻抗低、抗寄生电容干扰"}], "answer": "D", "explanation": "电容传感器输出阻抗高、易受寄生电容干扰，这是其缺点而非优点；A、B、C均为其典型优点。", "source_slide": 75}, {"id": "mcq-069", "type": "mcq", "num": 69, "chapter": 5, "stem": "变介质型电容传感器常用于测量（　）。", "options": [{"key": "A", "text": "液位、料位及介质厚度、湿度"}, {"key": "B", "text": "磁感应强度"}, {"key": "C", "text": "光照度"}, {"key": "D", "text": "声压级"}], "answer": "A", "explanation": "变介质型通过极板间介质种类或位置变化（介电常数变化）使电容变化，典型应用为液位计、料位计、湿度计和介质厚度测量。", "source_slide": 76}, {"id": "mcq-070", "type": "mcq", "num": 70, "chapter": 5, "stem": "减小电容传感器边缘效应影响的常用措施是（　）。", "options": [{"key": "A", "text": "增大极距"}, {"key": "B", "text": "设置保护环（等位环）"}, {"key": "C", "text": "减小极板面积"}, {"key": "D", "text": "增大介电常数"}], "answer": "B", "explanation": "边缘效应使极板边缘电场发生畸变，带来非线性误差。在极板周围设置与极板同电位的保护环（等位环），可使极板间电场近似均匀，有效减小边缘效应。", "source_slide": 77}, {"id": "mcq-071", "type": "mcq", "num": 71, "chapter": 6, "stem": "某些电介质沿一定方向受外力作用而变形时，内部产生极化，在其表面出现电荷，外力撤除后电荷消失，这种现象称为（　）。", "options": [{"key": "A", "text": "正压电效应"}, {"key": "B", "text": "逆压电效应"}, {"key": "C", "text": "电涡流效应"}, {"key": "D", "text": "光电效应"}], "answer": "A", "explanation": "正压电效应（顺压电效应）：机械变形产生表面电荷，用于制作力、振动、加速度传感器；逆压电效应：施加电场产生机械变形，用于制作超声波发射器、执行器。", "source_slide": 79}, {"id": "mcq-072", "type": "mcq", "num": 72, "chapter": 6, "stem": "在电介质极化方向施加电场，电介质产生机械变形，去掉电场后变形消失，这种现象称为（　）。", "options": [{"key": "A", "text": "正压电效应"}, {"key": "B", "text": "逆压电效应"}, {"key": "C", "text": "压阻效应"}, {"key": "D", "text": "磁致伸缩效应"}], "answer": "B", "explanation": "逆压电效应是电场引起机械形变，是正压电效应的逆过程，典型应用是超声换能器的发射端。", "source_slide": 80}, {"id": "mcq-073", "type": "mcq", "num": 73, "chapter": 6, "stem": "石英晶体中，沿（　）轴施加机械应力时，在垂直于该轴的表面上产生电荷最显著，该轴称为电轴。", "options": [{"key": "A", "text": "x"}, {"key": "B", "text": "y"}, {"key": "C", "text": "z"}, {"key": "D", "text": "任意"}], "answer": "A", "explanation": "石英晶体各向异性：x轴为电轴（纵向压电效应）；y轴为机械轴（横向压电效应，电荷仍出现在垂直x轴的表面上）；z轴为光轴（中性轴），沿z轴受力不产生压电效应。", "source_slide": 81}, {"id": "mcq-074", "type": "mcq", "num": 74, "chapter": 6, "stem": "压电陶瓷（如PZT锆钛酸铅）在烧结后必须进行（　）才能具有压电性。", "options": [{"key": "A", "text": "淬火处理"}, {"key": "B", "text": "极化处理（在一定温度下施加强直流电场）"}, {"key": "C", "text": "退火处理"}, {"key": "D", "text": "表面镀银"}], "answer": "B", "explanation": "压电陶瓷烧结后内部电畴取向杂乱，宏观不显压电性；须在一定温度下施加强直流电场使电畴取向一致（极化处理），冷却撤场后才具有压电性。", "source_slide": 82}, {"id": "mcq-075", "type": "mcq", "num": 75, "chapter": 6, "stem": "压电元件的等效电路可视为（　）。", "options": [{"key": "A", "text": "电荷源与电容并联（也可等效为电压源与电容串联）"}, {"key": "B", "text": "电阻与电感串联"}, {"key": "C", "text": "理想电压源"}, {"key": "D", "text": "理想电流源"}], "answer": "A", "explanation": "压电元件受力产生电荷q，相当于电荷源q与自身电容Ca并联；由U=q/Ca也可等效为电压源与电容串联。因电荷会泄漏，要求测量电路输入阻抗足够高。", "source_slide": 83}, {"id": "mcq-076", "type": "mcq", "num": 76, "chapter": 6, "stem": "压电式传感器配用电荷放大器时，输出电压与（　）成正比，且基本不受电缆电容影响。", "options": [{"key": "A", "text": "压电元件产生的电荷量"}, {"key": "B", "text": "电缆长度"}, {"key": "C", "text": "电源电压"}, {"key": "D", "text": "环境温度"}], "answer": "A", "explanation": "电荷放大器输出Uo=-q/Cf（Cf为反馈电容），与电荷成正比，与电缆电容无关，更换电缆或长距离传输不影响灵敏度，这是其相对电压放大器的突出优点。", "source_slide": 84}, {"id": "mcq-077", "type": "mcq", "num": 77, "chapter": 6, "stem": "压电式传感器配用电压放大器时，其输出电压受（　）影响显著。", "options": [{"key": "A", "text": "电缆电容（电缆长度）"}, {"key": "B", "text": "环境光照"}, {"key": "C", "text": "被测频率（无任何关系）"}, {"key": "D", "text": "以上都不是"}], "answer": "A", "explanation": "电压放大器的输出与压电元件等效电容（含电缆电容Cc）有关，电缆长度变化会改变总电容、使灵敏度变化，且低频响应受限，故使用中电缆须固定，或改用电荷放大器。", "source_slide": 85}, {"id": "mcq-078", "type": "mcq", "num": 78, "chapter": 6, "stem": "压电式传感器不适合测量（　）。", "options": [{"key": "A", "text": "动态力"}, {"key": "B", "text": "振动加速度"}, {"key": "C", "text": "恒定的静态力"}, {"key": "D", "text": "冲击"}], "answer": "C", "explanation": "静态力产生的电荷会经测量回路电阻缓慢泄漏，输出趋于零，故压电式传感器只适合测量动态量（力、振动、加速度、冲击），不能测静态量。", "source_slide": 86}, {"id": "mcq-079", "type": "mcq", "num": 79, "chapter": 6, "stem": "压电式传感器属于（　）。", "options": [{"key": "A", "text": "能量转换型（发电型、自源型）传感器"}, {"key": "B", "text": "能量控制型（他源型）传感器"}, {"key": "C", "text": "数字式传感器"}, {"key": "D", "text": "需外部供电的参量式传感器"}], "answer": "A", "explanation": "压电式传感器直接把机械能转换为电能输出，不需要外部供电，属于能量转换型（发电型）传感器；电阻式、电感式、电容式属于能量控制型（参量式）。", "source_slide": 87}, {"id": "mcq-080", "type": "mcq", "num": 80, "chapter": 6, "stem": "与压电陶瓷相比，石英晶体的突出优点是（　）。", "options": [{"key": "A", "text": "压电系数最大"}, {"key": "B", "text": "稳定性好、线性度好、重复性好、机械强度高、允许工作温度高"}, {"key": "C", "text": "价格最便宜"}, {"key": "D", "text": "灵敏度最高"}], "answer": "B", "explanation": "石英压电系数小、灵敏度较低，但性能极其稳定、线性度和重复性好、机械强度高、居里点高（573℃），常用于精密标准传感器；压电陶瓷压电系数大、灵敏度高、易成型，但稳定性稍差。", "source_slide": 88}, {"id": "mcq-081", "type": "mcq", "num": 81, "chapter": 7, "stem": "霍尔效应是指（　）。", "options": [{"key": "A", "text": "置于磁场中的载流导体（半导体薄片），当电流通过时，在垂直于电流和磁场的方向上产生电动势的现象"}, {"key": "B", "text": "金属两端存在温差时产生电动势的现象"}, {"key": "C", "text": "光照射物体表面释放电子的现象"}, {"key": "D", "text": "材料电阻随应力变化的现象"}], "answer": "A", "explanation": "霍尔效应：UH=KH·I·B，霍尔电势方向由载流子受力（左手定则）决定；B为热电效应（塞贝克效应），C为外光电效应，D为压阻效应。", "source_slide": 90}, {"id": "mcq-082", "type": "mcq", "num": 82, "chapter": 7, "stem": "霍尔电势UH与（　）成正比。", "options": [{"key": "A", "text": "控制电流I与磁感应强度B的乘积"}, {"key": "B", "text": "控制电流I的平方"}, {"key": "C", "text": "磁感应强度B的平方"}, {"key": "D", "text": "环境温度"}], "answer": "A", "explanation": "UH=KH·I·B（KH为灵敏度系数），霍尔电势与控制电流和磁感应强度的乘积成正比，据此可测量电流、磁场，也可构成乘法器。", "source_slide": 91}, {"id": "mcq-083", "type": "mcq", "num": 83, "chapter": 7, "stem": "霍尔元件通常采用（　）材料制造。", "options": [{"key": "A", "text": "金属导体"}, {"key": "B", "text": "半导体（如N型锗、硅、砷化铟、锑化铟、砷化镓）"}, {"key": "C", "text": "绝缘体"}, {"key": "D", "text": "铁磁材料"}], "answer": "B", "explanation": "霍尔电势UH=RH·I·B/d，霍尔系数RH=1/(nq)与载流子浓度成反比。半导体载流子浓度远低于金属，霍尔系数大、输出电势高，故霍尔元件用半导体材料制作。", "source_slide": 92}, {"id": "mcq-084", "type": "mcq", "num": 84, "chapter": 7, "stem": "霍尔元件的灵敏度系数KH与（　）。", "options": [{"key": "A", "text": "载流子浓度成反比，与元件厚度成反比"}, {"key": "B", "text": "载流子浓度成正比，与元件厚度成正比"}, {"key": "C", "text": "载流子浓度成正比，与元件厚度成反比"}, {"key": "D", "text": "材料与尺寸无关"}], "answer": "A", "explanation": "KH=RH/d=1/(nqd)，与载流子浓度n成反比（故选用高迁移率、低载流子浓度的N型半导体），与厚度d成反比（元件越薄灵敏度越高）。", "source_slide": 93}, {"id": "mcq-085", "type": "mcq", "num": 85, "chapter": 7, "stem": "霍尔元件的不等位电势属于（　）。", "options": [{"key": "A", "text": "零位误差，可通过桥路补偿（补偿电阻、电位器）消除"}, {"key": "B", "text": "动态误差"}, {"key": "C", "text": "无法补偿的温度误差"}, {"key": "D", "text": "随机误差"}], "answer": "A", "explanation": "由于两个霍尔电极安装位置不对称（不在同一等位面上）或材料电阻率不均匀，无磁场、有控制电流时输出不为零，该电势称不等位电势，属零位误差，可用桥路补偿电路消除。", "source_slide": 94}, {"id": "mcq-086", "type": "mcq", "num": 86, "chapter": 7, "stem": "霍尔元件常用的温度补偿方法是（　）。", "options": [{"key": "A", "text": "恒流源供电，并在输入（或输出）回路并联适当温度系数的补偿电阻"}, {"key": "B", "text": "增大控制电流"}, {"key": "C", "text": "提高磁场强度"}, {"key": "D", "text": "降低激励频率"}], "answer": "A", "explanation": "霍尔元件的输入电阻、输出电阻和霍尔电势均随温度变化。恒流源供电可消除输入电阻变化的影响，再并联合适温度系数的补偿电阻，可显著减小输出随温度的变化。", "source_slide": 95}, {"id": "mcq-087", "type": "mcq", "num": 87, "chapter": 7, "stem": "霍尔式转速传感器测量转速时，输出脉冲信号的频率与被测转速（　）。", "options": [{"key": "A", "text": "成正比"}, {"key": "B", "text": "成反比"}, {"key": "C", "text": "成平方关系"}, {"key": "D", "text": "无关"}], "answer": "A", "explanation": "被测轴每转经过Z个磁钢（或齿），每转产生Z个脉冲，脉冲频率f=Z·n/60，与转速n成正比，测频即可得转速。", "source_slide": 96}, {"id": "mcq-088", "type": "mcq", "num": 88, "chapter": 7, "stem": "磁阻效应是指（　）。", "options": [{"key": "A", "text": "材料的电阻随外加磁场变化而变化的现象"}, {"key": "B", "text": "材料的电阻随温度变化的现象"}, {"key": "C", "text": "材料的电阻随光照变化的现象"}, {"key": "D", "text": "材料的电阻随应力变化的现象"}], "answer": "A", "explanation": "磁阻效应中电阻随磁场增强而增大，常用InSb等高迁移率半导体材料制作磁敏电阻，可用于磁场、位移、角度测量；B为热电阻效应，C为光电导效应，D为压阻效应。", "source_slide": 97}, {"id": "mcq-089", "type": "mcq", "num": 89, "chapter": 7, "stem": "磁敏二极管的主要特点是（　）。", "options": [{"key": "A", "text": "灵敏度比霍尔元件高（约高一个数量级以上），体积小，但线性度较差、温漂较大"}, {"key": "B", "text": "灵敏度比霍尔元件低"}, {"key": "C", "text": "只能测量交变磁场"}, {"key": "D", "text": "不需要外接电源"}], "answer": "A", "explanation": "磁敏二极管利用载流子在磁场中偏转引起高复合区复合率变化而工作，灵敏度比霍尔元件高得多，但线性度较差、温漂较大，常需温度补偿。", "source_slide": 98}, {"id": "mcq-090", "type": "mcq", "num": 90, "chapter": 7, "stem": "下列不属于磁敏式传感器典型应用的是（　）。", "options": [{"key": "A", "text": "磁场测量"}, {"key": "B", "text": "转速、位移测量"}, {"key": "C", "text": "无触点开关（接近开关）"}, {"key": "D", "text": "光照度测量"}], "answer": "D", "explanation": "磁敏式传感器基于磁电转换原理，用于磁场、电流、转速、位移测量及无触点开关等；光照度测量属于光电式传感器的应用范畴。", "source_slide": 99}, {"id": "mcq-091", "type": "mcq", "num": 91, "chapter": 8, "stem": "物体受到光照后，物体内的电子获得能量逸出物体表面向外发射的现象称为（　）。", "options": [{"key": "A", "text": "外光电效应"}, {"key": "B", "text": "内光电效应"}, {"key": "C", "text": "光生伏特效应"}, {"key": "D", "text": "光电导效应"}], "answer": "A", "explanation": "外光电效应：光电子逸出物体表面，基于此的有光电管、光电倍增管；内光电效应分为光电导效应（光敏电阻）和光生伏特效应（光电池、光敏二极管、光敏三极管）。", "source_slide": 101}, {"id": "mcq-092", "type": "mcq", "num": 92, "chapter": 8, "stem": "光敏电阻的工作原理基于（　）。", "options": [{"key": "A", "text": "光电导效应（内光电效应）"}, {"key": "B", "text": "外光电效应"}, {"key": "C", "text": "压电效应"}, {"key": "D", "text": "霍尔效应"}], "answer": "A", "explanation": "光照使半导体内部产生电子—空穴对，载流子浓度增大、电导率增大、阻值减小，即光电导效应，属内光电效应。", "source_slide": 102}, {"id": "mcq-093", "type": "mcq", "num": 93, "chapter": 8, "stem": "光敏电阻的暗电阻与亮电阻的关系是（　）。", "options": [{"key": "A", "text": "暗电阻远大于亮电阻"}, {"key": "B", "text": "暗电阻远小于亮电阻"}, {"key": "C", "text": "两者基本相等"}, {"key": "D", "text": "两者均无穷大"}], "answer": "A", "explanation": "暗电阻（无光照，一般1～100MΩ）远大于亮电阻（有光照，一般几千欧），两者相差越大，灵敏度越高、性能越好。", "source_slide": 103}, {"id": "mcq-094", "type": "mcq", "num": 94, "chapter": 8, "stem": "硅光电池的（　）与光照度呈较好的线性关系，故照度测量时常利用该特性。", "options": [{"key": "A", "text": "短路电流"}, {"key": "B", "text": "开路电压"}, {"key": "C", "text": "内阻"}, {"key": "D", "text": "结电容"}], "answer": "A", "explanation": "光电池开路电压与照度呈非线性（对数）关系且照度较小时即趋饱和；短路电流与照度线性关系好，故照度测量宜取短路电流（配低阻负载或电流放大电路）。", "source_slide": 104}, {"id": "mcq-095", "type": "mcq", "num": 95, "chapter": 8, "stem": "光敏二极管正常工作时须加（　）。", "options": [{"key": "A", "text": "反向偏置电压"}, {"key": "B", "text": "正向偏置电压"}, {"key": "C", "text": "交流激励电压"}, {"key": "D", "text": "不需要外加电压"}], "answer": "A", "explanation": "光敏二极管工作在反向偏置状态：无光照时仅有很小的暗电流（反向饱和电流），受光照后反向电流（光电流）随照度增大而增大。", "source_slide": 105}, {"id": "mcq-096", "type": "mcq", "num": 96, "chapter": 8, "stem": "与光敏二极管相比，光敏三极管的主要优点是（　）。", "options": [{"key": "A", "text": "具有电流放大作用，灵敏度更高"}, {"key": "B", "text": "响应速度更快"}, {"key": "C", "text": "光电特性线性度更好"}, {"key": "D", "text": "温度稳定性更好"}], "answer": "A", "explanation": "光敏三极管相当于光敏二极管与三极管的组合，光电流被放大β倍，灵敏度高得多；但响应速度较慢、线性度较差。", "source_slide": 106}, {"id": "mcq-097", "type": "mcq", "num": 97, "chapter": 8, "stem": "光电倍增管中倍增极（打拿极）的作用是（　）。", "options": [{"key": "A", "text": "产生二次电子发射，使光电流逐级放大"}, {"key": "B", "text": "发射光电子"}, {"key": "C", "text": "收集电子形成输出电流"}, {"key": "D", "text": "聚焦光束"}], "answer": "A", "explanation": "光电阴极受光照发射光电子，光电子在电场加速下轰击倍增极产生二次电子发射，经多级倍增（放大倍数可达10⁵～10⁸），最后由阳极收集输出。", "source_slide": 107}, {"id": "mcq-098", "type": "mcq", "num": 98, "chapter": 8, "stem": "光纤传感器中，光纤既作为传光媒介又作为敏感元件的属于（　）。", "options": [{"key": "A", "text": "功能型（传感型）"}, {"key": "B", "text": "非功能型（传光型）"}, {"key": "C", "text": "分立光学型"}, {"key": "D", "text": "反射式"}], "answer": "A", "explanation": "功能型（传感型）光纤传感器中，被测量改变光纤内传输光的特性（相位、波长、强度等），光纤本身是敏感元件；非功能型（传光型）中光纤仅起传光作用，敏感元件为其他器件。", "source_slide": 108}, {"id": "mcq-099", "type": "mcq", "num": 99, "chapter": 8, "stem": "光栅传感器中，莫尔条纹间距B与栅距W、两光栅刻线夹角θ的关系为（　）。", "options": [{"key": "A", "text": "B=W/θ"}, {"key": "B", "text": "B=W·θ"}, {"key": "C", "text": "B=W"}, {"key": "D", "text": "B=θ/W"}], "answer": "A", "explanation": "B=W/θ（θ为弧度）。θ很小时B远大于W，莫尔条纹对栅距起放大作用（放大倍数1/θ），使光栅的微小位移变成易于观测的条纹移动，这是光栅传感器高分辨率的根本原因。", "source_slide": 109}, {"id": "mcq-100", "type": "mcq", "num": 100, "chapter": 8, "stem": "光电式转速传感器每转产生Z个脉冲，被测轴转速为n（r/min），则输出脉冲频率f为（　）。", "options": [{"key": "A", "text": "f=Z·n/60"}, {"key": "B", "text": "f=n/(60Z)"}, {"key": "C", "text": "f=60n/Z"}, {"key": "D", "text": "f=Z/n"}], "answer": "A", "explanation": "每转Z个脉冲、每分钟n转，则每分钟脉冲数为Z·n，每秒脉冲数即频率f=Z·n/60（Hz），测得f即可求出转速n=60f/Z。", "source_slide": 110}, {"id": "fill-01", "type": "fill", "num": 1, "chapter": 1, "stem": "传感器是能感受被测量，并按照一定规律转换成________输出信号的器件或装置。", "answer": "可用（通常为电信号）", "explanation": "按国家标准 GB/T 7665 的定义，传感器是“能感受被测量并按照一定规律转换成可用输出信号的器件或装置”。“可用”强调输出信号应便于传输、处理和显示，通常为电信号。", "source_slide": 4}, {"id": "fill-02", "type": "fill", "num": 2, "chapter": 1, "stem": "传感器一般由敏感元件、转换元件和________三部分组成，此外还常配有辅助电源。", "answer": "转换电路", "explanation": "敏感元件直接感受被测量并输出与之成确定关系的其他量；转换元件将敏感元件的输出转换为电参量（电阻、电容、电感等）；转换电路将电参量转换成便于传输、处理和显示的电压、电流或频率信号。", "source_slide": 4}, {"id": "fill-03", "type": "fill", "num": 3, "chapter": 1, "stem": "敏感元件是传感器中直接感受（或响应）被测量的部分，其作用是将被测非电量转换为________。", "answer": "与被测量成确定关系的其他量（易于转换为电信号的中间量）", "explanation": "例如弹性敏感元件将力或压力转换为位移或应变，再由转换元件（如应变片）将应变转换为电阻变化。并非所有传感器都严格包含三部分，如压电式传感器的压电元件兼有敏感与转换功能。", "source_slide": 4}, {"id": "fill-04", "type": "fill", "num": 4, "chapter": 1, "stem": "按能量关系分类，传感器可分为能量转换型（发电型、有源型）和________型（无源型）两大类。", "answer": "能量控制", "explanation": "能量转换型传感器直接将被测对象的能量转换为输出电能量，如压电式、热电式传感器及光电池；能量控制型传感器的输出能量由外部辅助电源提供，被测量仅对输出起控制作用，如电阻式、电感式、电容式传感器。", "source_slide": 5}, {"id": "fill-05", "type": "fill", "num": 5, "chapter": 1, "stem": "传感器技术的发展趋势包括新材料、新工艺、新原理的应用，以及传感器的微型化（MEMS）、集成化、智能化、网络化和________。", "answer": "数字化（无线化）", "explanation": "现代传感器正朝着微型化、集成化、智能化、网络化、数字化方向发展；智能传感器将传感单元与微处理器相结合，具备自校准、自补偿、自诊断和数字通信能力。", "source_slide": 5}, {"id": "fill-06", "type": "fill", "num": 6, "chapter": 2, "stem": "传感器的静态特性是指当被测量处于稳定状态（不随时间变化或变化极其缓慢）时，输出量与________之间的关系。", "answer": "输入量", "explanation": "静态特性通过静态标定获得，是传感器精度评定和选型的基本依据；当输入量随时间明显变化时，则需用动态特性描述。", "source_slide": 6}, {"id": "fill-07", "type": "fill", "num": 7, "chapter": 2, "stem": "线性度（非线性误差）是指传感器实际特性曲线与拟合直线之间的最大偏差 ΔLmax 与________之比的百分数。", "answer": "满量程输出值 YFS，即 γL = ±ΔLmax/YFS × 100%", "explanation": "拟合直线常用端基直线或最小二乘法直线；同一组数据采用不同拟合方法所得线性度数值不同，其中最小二乘法拟合所得线性度最好。", "source_slide": 6}, {"id": "fill-08", "type": "fill", "num": 8, "chapter": 2, "stem": "灵敏度是指传感器在稳态下输出量的变化 Δy 与引起该变化的输入量变化________之比。", "answer": "Δx，即 S = Δy/Δx", "explanation": "灵敏度等于静态特性曲线的斜率。线性传感器的灵敏度为常数；非线性传感器的灵敏度随输入量变化，通常用拟合直线的斜率表示。灵敏度过高会使量程变窄、稳定性变差。", "source_slide": 6}, {"id": "fill-09", "type": "fill", "num": 9, "chapter": 2, "stem": "迟滞表明传感器在正（输入量增大）行程与反（输入量减小）行程期间输出-输入特性曲线________的程度，主要由敏感材料的弹性滞后与机械缺陷引起。", "answer": "不重合", "explanation": "迟滞误差 γH = ±ΔHmax/YFS × 100%。产生原因包括敏感材料的物理性质（弹性滞后、内摩擦）以及机械部分的磨损、松动、间隙等。", "source_slide": 7}, {"id": "fill-10", "type": "fill", "num": 10, "chapter": 2, "stem": "传感器的动态特性常用________响应和频率响应两种方法来描述。", "answer": "阶跃", "explanation": "时域分析采用阶跃响应，指标有上升时间、响应时间、超调量等；频域分析采用频率响应，指标有幅频特性、相频特性、频带宽度等。", "source_slide": 7}, {"id": "fill-11", "type": "fill", "num": 11, "chapter": 2, "stem": "一阶传感器系统的动态特性参数是________，其值越小，系统对快速变化输入的响应越好。", "answer": "时间常数 τ", "explanation": "一阶系统传递函数为 H(s) = 1/(τs + 1)，时间常数 τ 反映传感器惯性大小。带保护套管的热电偶可近似为一阶系统。", "source_slide": 8}, {"id": "fill-12", "type": "fill", "num": 12, "chapter": 2, "stem": "二阶传感器系统的动态特性参数是固有频率 ωn 和________，工程上通常取其值为 0.6～0.7，以获得较宽的工作频带和较好的相位特性。", "answer": "阻尼比 ζ", "explanation": "二阶系统传递函数为 H(s) = ωn²/(s² + 2ζωns + ωn²)。阻尼比过小易产生振荡、超调量大；过大则响应迟缓、频带变窄；ζ ≈ 0.707 时综合动态性能最佳。质量-弹簧-阻尼系统（如压电式加速度计）是典型的二阶系统。", "source_slide": 8}, {"id": "fill-13", "type": "fill", "num": 13, "chapter": 3, "stem": "电阻应变片的工作原理是基于金属导体的________效应，即导体在外力作用下发生机械变形时，其电阻值随之发生相应变化。", "answer": "应变（电阻应变）", "explanation": "金属丝电阻 R = ρl/A。受拉时长度 l 增大、截面积 A 减小，电阻增大；受压时相反。应变效应是电阻应变式传感器的物理基础。", "source_slide": 9}, {"id": "fill-14", "type": "fill", "num": 14, "chapter": 3, "stem": "金属电阻应变片的灵敏度系数主要由电阻丝________的变化引起，其值一般在 2 左右。", "answer": "几何尺寸", "explanation": "灵敏度系数 K = (ΔR/R)/(Δl/l) = 1 + 2μ + (Δρ/ρ)/ε。金属材料的电阻率变化项很小，几何效应（1 + 2μ）占主导，故 K ≈ 1.8～2.1，且在弹性范围内近似为常数。", "source_slide": 9}, {"id": "fill-15", "type": "fill", "num": 15, "chapter": 3, "stem": "半导体应变片的工作原理是基于半导体材料的________效应，其灵敏度系数比金属应变片大数十倍，但温度稳定性较差、非线性较大。", "answer": "压阻", "explanation": "压阻效应指材料受力时电阻率发生显著变化。半导体材料的压阻系数远大于金属的几何效应，K 可达 100～200；但其阻值受温度影响大、分散性大，使用时须进行温度补偿。", "source_slide": 9}, {"id": "fill-16", "type": "fill", "num": 16, "chapter": 3, "stem": "直流应变电桥中，若仅一个桥臂接应变片，其输出电压 Uo = ________（U 为供桥电压，ε = ΔR/R 为应变片相对电阻变化）。", "answer": "Uε/4（即 UΔR/(4R)）", "explanation": "单臂电桥输出经小信号线性化后为 Uo ≈ (U/4)·(ΔR/R)。半桥输出为 (U/2)ε，全桥为 Uε，灵敏度依次提高 2 倍、4 倍。", "source_slide": 10}, {"id": "fill-17", "type": "fill", "num": 17, "chapter": 3, "stem": "电桥相邻两臂接入应变方向相反（一拉一压）的应变片、相对两臂接入应变方向相同的应变片，这种接法称为________，其输出电压是单臂接法的 4 倍。", "answer": "全桥（差动全桥）", "explanation": "利用电桥“相邻臂相减、相对臂相加”的加减特性，全桥输出 Uo = Uε。差动接法在提高灵敏度的同时，还能实现温度补偿并减小非线性误差。", "source_slide": 10}, {"id": "fill-18", "type": "fill", "num": 18, "chapter": 3, "stem": "应变片的温度误差补偿方法分为桥路补偿法和________法两大类。", "answer": "应变片自补偿", "explanation": "桥路补偿法将补偿栅（与工作栅同材料、同温度场、不受应变）接入相邻桥臂，使温度引起的阻值变化相互抵消；自补偿法通过选用电阻温度系数合适的应变丝或双丝组合，使温度引起的阻值变化自行抵消。", "source_slide": 10}, {"id": "fill-19", "type": "fill", "num": 19, "chapter": 4, "stem": "自感式电感传感器按磁路几何参数的变化形式分为变间隙式、变面积式和________式三种。", "answer": "螺管", "explanation": "变间隙式灵敏度高、非线性严重、量程小；变面积式线性好、灵敏度较低；螺管式量程大、结构简单、制造方便，但灵敏度较低，常做成差动式使用。", "source_slide": 11}, {"id": "fill-20", "type": "fill", "num": 20, "chapter": 4, "stem": "变间隙式电感传感器的线圈自感 L = N²μ0A/(2δ)，其灵敏度与气隙 δ 的________成反比，故间隙越小灵敏度越高，但非线性越严重。", "answer": "平方（二次方）", "explanation": "灵敏度 S = |dL/dδ| = N²μ0A/(2δ²) ∝ 1/δ²。为改善非线性并提高灵敏度，实际应用中常采用差动结构。", "source_slide": 11}, {"id": "fill-21", "type": "fill", "num": 21, "chapter": 4, "stem": "差动变压器式传感器（LVDT）的两个二次绕组采用________串联方式，衔铁处于中间位置时输出电压为零，衔铁偏离时输出电压的大小和相位分别反映位移的大小和方向。", "answer": "反向（差动）", "explanation": "两个二次绕组反向串联，使感应电势相减。理想情况下衔铁居中时输出为零；位移方向改变时输出电压反相，经相敏检波后可同时判别位移的大小和方向。", "source_slide": 11}, {"id": "fill-22", "type": "fill", "num": 22, "chapter": 4, "stem": "电涡流式传感器的工作原理是基于金属导体在交变磁场中产生________效应，使传感线圈的等效阻抗发生变化。", "answer": "电涡流", "explanation": "线圈通以高频激励电流时产生交变磁场，靠近线圈的金属导体内感应出电涡流；涡流的反磁场使线圈等效阻抗 Z = f(ρ, μ, r, x, f) 发生变化，其中 x 为线圈与导体表面的距离，据此可实现非接触位移测量。", "source_slide": 12}, {"id": "fill-23", "type": "fill", "num": 23, "chapter": 4, "stem": "电涡流的轴向穿透深度 h ≈ √(ρ/(πμf))，与激励频率 f 的平方根成________比；频率越高穿透越浅，故高频反射式电涡流传感器适合测量位移、振动等参数。", "answer": "反", "explanation": "高频反射式（激励频率为兆赫兹级）涡流集中于导体表层，用于位移、振动、厚度测量和金属探伤；低频透射式涡流穿透较深，用于测量金属板材厚度。", "source_slide": 12}, {"id": "fill-24", "type": "fill", "num": 24, "chapter": 5, "stem": "电容式传感器按工作原理分为变极距型、________型和变介质型三种。", "answer": "变面积", "explanation": "由 C = εA/d 可知，介电常数 ε、极板覆盖面积 A、极距 d 三个参数中任何一个发生变化都会引起电容量变化，据此形成三种基本类型。", "source_slide": 13}, {"id": "fill-25", "type": "fill", "num": 25, "chapter": 5, "stem": "平板电容器的电容量 C = ________（ε 为极板间介质的介电常数，A 为极板相互覆盖面积，d 为极距）。", "answer": "εA/d", "explanation": "C = εrε0A/d，其中 ε0 = 8.85×10⁻¹² F/m 为真空介电常数。", "source_slide": 13}, {"id": "fill-26", "type": "fill", "num": 26, "chapter": 5, "stem": "变极距型电容传感器的灵敏度 S = ________，与极距的平方成反比，输出呈非线性。", "answer": "εA/d²", "explanation": "S = |dC/dd| = εA/d²。极距越小灵敏度越高，但非线性越严重，故变极距型传感器常做成差动式，并主要用于微小位移测量。", "source_slide": 13}, {"id": "fill-27", "type": "fill", "num": 27, "chapter": 5, "stem": "差动式变极距型电容传感器与单极式相比，灵敏度提高________倍，且非线性误差大大减小。", "answer": "一（2）", "explanation": "差动输出 ΔC/C ≈ 2Δd/d，灵敏度提高一倍；两电容变化的偶次非线性项相互抵消，仅剩三次及以上奇次项，线性度显著改善。", "source_slide": 14}, {"id": "fill-28", "type": "fill", "num": 28, "chapter": 5, "stem": "电容式传感器的常用测量电路有电桥电路、调频电路、________电路和脉冲宽度调制电路等。", "answer": "运算放大器（或二极管双T形）", "explanation": "运算放大器电路输出 Uo = -(Ci/Cx)·Ui，从原理上消除了变极距型的非线性；调频电路将电容变化转换为频率变化；二极管双T形电路结构简单、便于远传；脉宽调制电路输出的脉冲宽度与被测量成比例。", "source_slide": 14}, {"id": "fill-29", "type": "fill", "num": 29, "chapter": 6, "stem": "某些电介质沿一定方向受外力作用而变形时，内部产生极化现象，在其某两个相对表面上出现符号相反的电荷，外力去掉后恢复到不带电状态，这种现象称为________效应。", "answer": "压电（正压电）", "explanation": "压电效应是可逆的机电能量转换现象。反之，在电介质极化方向施加电场时材料产生机械变形，称为逆压电效应（电致伸缩效应），可用于制作超声换能器、执行器。", "source_slide": 15}, {"id": "fill-30", "type": "fill", "num": 30, "chapter": 6, "stem": "压电式传感器是典型的________（发电型）传感器，工作时不需要外部供电，直接将机械能转换为电能。", "answer": "有源（自发电型）", "explanation": "压电式传感器属能量转换型传感器，压电元件既是敏感元件又是转换元件，具有体积小、质量轻、频响宽等优点，适合测量动态力、振动和加速度。", "source_slide": 15}, {"id": "fill-31", "type": "fill", "num": 31, "chapter": 6, "stem": "常用压电材料有石英晶体、________（如锆钛酸铅 PZT）和压电半导体等。", "answer": "压电陶瓷", "explanation": "石英晶体性能稳定、线性好、机械强度高，但压电系数小、价格高；压电陶瓷（如 PZT）压电系数大、灵敏度高、制造工艺成熟、易于成型，是目前应用最广泛的压电材料。", "source_slide": 15}, {"id": "fill-32", "type": "fill", "num": 32, "chapter": 6, "stem": "石英晶体沿________轴（电轴）方向受力时，在垂直于该轴的表面上产生电荷，称为纵向压电效应，其电荷量与受力大小成正比而与几何尺寸无关。", "answer": "x（电）", "explanation": "石英晶体中 z 轴为光轴，x 轴为电轴，y 轴为机械轴。沿 x 轴受力时 Qx = d11·Fx；沿 y 轴受力（横向效应）时电荷仍出现在垂直 x 轴的表面，但电荷量与几何尺寸有关。", "source_slide": 16}, {"id": "fill-33", "type": "fill", "num": 33, "chapter": 6, "stem": "压电式传感器配接电荷放大器时，输出电压 Uo 与传感器产生的________成正比，而与电缆电容无关，适合远距离测量。", "answer": "电荷量 q", "explanation": "电荷放大器输出 Uo = -q/Cf，仅取决于反馈电容 Cf；而电压放大器的输出与包含电缆电容在内的总电容有关，电缆长度变化会使灵敏度发生变化，须重新标定。", "source_slide": 16}, {"id": "fill-34", "type": "fill", "num": 34, "chapter": 7, "stem": "置于磁场中的载流导体（半导体薄片），当电流方向与磁场方向垂直时，在垂直于电流和磁场的方向上产生电动势，这一现象称为________效应。", "answer": "霍尔", "explanation": "霍尔效应是磁敏式传感器的物理基础。霍尔元件由霍尔薄片、电极和封装组成，可测量磁场、电流、位移、转速等，也可用作电子开关（霍尔开关）。", "source_slide": 17}, {"id": "fill-35", "type": "fill", "num": 35, "chapter": 7, "stem": "霍尔电势 UH = ________（I 为控制电流，B 为磁感应强度，KH 为霍尔元件灵敏度系数）。", "answer": "KHIB", "explanation": "UH = (RH/d)·IB = KHIB，其中 KH = 1/(ned)。霍尔电势与控制电流和磁感应强度的乘积成正比。", "source_slide": 17}, {"id": "fill-36", "type": "fill", "num": 36, "chapter": 7, "stem": "霍尔元件的零位误差主要包括________电势和寄生直流电势等。", "answer": "不等位", "explanation": "不等位电势是由于两个霍尔电极装配不对称或材料电阻率不均匀，使两电极不处于同一等位面上所致；寄生直流电势主要由控制电流为交流时电极接触势垒的整流效应引起。", "source_slide": 18}, {"id": "fill-37", "type": "fill", "num": 37, "chapter": 7, "stem": "磁阻效应是指某些材料的电阻值随________的变化而变化的现象，利用该效应可制成磁敏电阻。", "answer": "外加磁场（磁感应强度 B）", "explanation": "磁场使载流子受洛伦兹力作用而偏转，运动路径变长，等效电阻增大。常见磁敏元件还有磁敏二极管、磁敏三极管等。", "source_slide": 18}, {"id": "fill-38", "type": "fill", "num": 38, "chapter": 8, "stem": "光电效应分为外光电效应和________效应两大类。", "answer": "内光电", "explanation": "外光电效应指光照使电子逸出物体表面；内光电效应指光照改变物体的导电率或在物体内部产生电动势，是绝大多数半导体光电器件的工作基础。", "source_slide": 19}, {"id": "fill-39", "type": "fill", "num": 39, "chapter": 8, "stem": "基于外光电效应的光电器件主要有光电管和________。", "answer": "光电倍增管", "explanation": "光电倍增管利用二次电子发射效应对光电流进行多级倍增，灵敏度极高，适用于微弱光信号检测，如光子计数、光谱测量。", "source_slide": 19}, {"id": "fill-40", "type": "fill", "num": 40, "chapter": 8, "stem": "内光电效应分为光电导效应和________效应：前者对应光敏电阻，后者对应光电池、光敏二极管和光敏三极管。", "answer": "光生伏特", "explanation": "光电导效应：光照使半导体内部激发出载流子，电阻率下降；光生伏特效应：光照在 PN 结附近产生电子-空穴对，在内电场作用下形成光生电动势。", "source_slide": 19}, {"id": "short-01", "type": "short", "num": 1, "chapter": 1, "stem": "什么是传感器？传感器由哪几部分组成？各部分的作用是什么？", "points": ["传感器是能感受被测量并按照一定规律转换成可用输出信号的器件或装置，通常由敏感元件和转换元件组成。", "敏感元件：直接感受被测量，输出与被测量成确定关系的其他量（一般为非电量），如弹性膜片将压力转换为位移。", "转换元件：将敏感元件的输出转换为电参量（电阻、电容、电感、电荷等）。", "转换电路：将电参量转换为便于传输、处理和显示的电信号（电压、电流、频率等）。", "辅助电源：为转换电路和部分转换元件提供工作能量。"], "answer": "传感器是能感受被测量并按照一定规律转换成可用输出信号的器件或装置，通常由敏感元件和转换元件组成。\n敏感元件：直接感受被测量，输出与被测量成确定关系的其他量（一般为非电量），如弹性膜片将压力转换为位移。\n转换元件：将敏感元件的输出转换为电参量（电阻、电容、电感、电荷等）。\n转换电路：将电参量转换为便于传输、处理和显示的电信号（电压、电流、频率等）。\n辅助电源：为转换电路和部分转换元件提供工作能量。", "explanation": "并非所有传感器都包含上述全部部分：结构简单的传感器可能只有敏感元件和转换电路；压电式传感器的压电元件兼有敏感元件与转换元件的功能。", "source_slide": 21}, {"id": "short-02", "type": "short", "num": 2, "chapter": 2, "stem": "什么是传感器的静态特性？其主要性能指标有哪些？", "points": ["静态特性：被测量处于稳定状态（不随时间变化或变化极缓）时，输出量与输入量之间的关系。", "迟滞：正、反行程输出-输入曲线不重合的程度。", "线性度（非线性误差）：实际特性曲线与拟合直线的最大偏差与满量程输出之比。", "重复性：输入按同一方向全量程多次变化时，输出曲线的一致程度。", "灵敏度：输出变化量与输入变化量之比，即特性曲线的斜率。", "分辨率与阈值：能检测到的输入量最小变化量及可检测到的最小输入量。", "漂移与稳定性：零点漂移、温度漂移，以及长期工作后输出保持不变的能力。"], "answer": "静态特性：被测量处于稳定状态（不随时间变化或变化极缓）时，输出量与输入量之间的关系。\n迟滞：正、反行程输出-输入曲线不重合的程度。\n线性度（非线性误差）：实际特性曲线与拟合直线的最大偏差与满量程输出之比。\n重复性：输入按同一方向全量程多次变化时，输出曲线的一致程度。\n灵敏度：输出变化量与输入变化量之比，即特性曲线的斜率。\n分辨率与阈值：能检测到的输入量最小变化量及可检测到的最小输入量。\n漂移与稳定性：零点漂移、温度漂移，以及长期工作后输出保持不变的能力。", "explanation": "静态特性通过静态标定获得，是传感器选型、精度评定和测量系统误差分析的基本依据。", "source_slide": 22}, {"id": "short-03", "type": "short", "num": 3, "chapter": 2, "stem": "什么是传感器的动态特性？一阶、二阶传感器分别用什么参数描述其动态特性？", "points": ["动态特性：输入量随时间变化时，传感器输出量与输入量之间的关系；理想传感器的输出应能无失真地复现输入。", "一阶系统：用时间常数 τ 描述，τ 越小响应越快、动态误差越小，如不带套管的热电偶。", "二阶系统：用固有频率 ωn 和阻尼比 ζ 描述；ζ 取 0.6～0.7 时，可获得较宽的平直幅频特性和近似线性的相频特性，如压电式加速度计。"], "answer": "动态特性：输入量随时间变化时，传感器输出量与输入量之间的关系；理想传感器的输出应能无失真地复现输入。\n一阶系统：用时间常数 τ 描述，τ 越小响应越快、动态误差越小，如不带套管的热电偶。\n二阶系统：用固有频率 ωn 和阻尼比 ζ 描述；ζ 取 0.6～0.7 时，可获得较宽的平直幅频特性和近似线性的相频特性，如压电式加速度计。", "explanation": "动态特性可用时域阶跃响应和频域频率响应两种方法分析；当被测量变化较快时，必须考虑传感器的动态误差，否则会产生严重的测量失真。", "source_slide": 23}, {"id": "short-04", "type": "short", "num": 4, "chapter": 3, "stem": "什么是金属的电阻应变效应？金属应变片与半导体应变片的工作原理有何区别？", "points": ["应变效应：金属导体在外力作用下发生机械变形（伸长或缩短）时，其电阻值随之发生相应变化的现象。", "金属应变片：电阻变化主要由几何尺寸（长度、截面积）变化引起，电阻率变化可忽略；灵敏度系数 K ≈ 2，线性好、温度稳定性好、精度高。", "半导体应变片：基于压阻效应，电阻变化主要由电阻率变化引起；灵敏度系数大（可达100～200），输出信号大，但非线性较大、温度稳定性差、分散性大。"], "answer": "应变效应：金属导体在外力作用下发生机械变形（伸长或缩短）时，其电阻值随之发生相应变化的现象。\n金属应变片：电阻变化主要由几何尺寸（长度、截面积）变化引起，电阻率变化可忽略；灵敏度系数 K ≈ 2，线性好、温度稳定性好、精度高。\n半导体应变片：基于压阻效应，电阻变化主要由电阻率变化引起；灵敏度系数大（可达100～200），输出信号大，但非线性较大、温度稳定性差、分散性大。", "explanation": "灵敏度系数 K = (ΔR/R)/(Δl/l) = 1 + 2μ + (Δρ/ρ)/ε：金属以几何效应（1 + 2μ）为主，半导体以压阻效应（Δρ/ρ）为主。", "source_slide": 24}, {"id": "short-05", "type": "short", "num": 5, "chapter": 3, "stem": "应变测量电桥有哪几种接法？采用差动接法（半桥、全桥）有什么好处？", "points": ["接法：单臂电桥（一个桥臂接应变片）、半桥（相邻两臂接应变方向相反的应变片）、全桥（四个桥臂均接应变片，相邻臂应变方向相反）。", "输出电压（ε = ΔR/R，U为供桥电压）：单臂 Uo = (U/4)ε；半桥 Uo = (U/2)ε；全桥 Uo = Uε。", "好处一：灵敏度提高，半桥为单臂的2倍，全桥为4倍。", "好处二：温度变化等引起的同向阻值变化在相邻臂中相互抵消，实现温度补偿。", "好处三：非线性误差减小，全桥接法理论上可消除非线性。"], "answer": "接法：单臂电桥（一个桥臂接应变片）、半桥（相邻两臂接应变方向相反的应变片）、全桥（四个桥臂均接应变片，相邻臂应变方向相反）。\n输出电压（ε = ΔR/R，U为供桥电压）：单臂 Uo = (U/4)ε；半桥 Uo = (U/2)ε；全桥 Uo = Uε。\n好处一：灵敏度提高，半桥为单臂的2倍，全桥为4倍。\n好处二：温度变化等引起的同向阻值变化在相邻臂中相互抵消，实现温度补偿。\n好处三：非线性误差减小，全桥接法理论上可消除非线性。", "explanation": "依据电桥“相邻臂相减、相对臂相加”的加减特性合理布置应变片，是应变测量的基本技巧。", "source_slide": 25}, {"id": "short-06", "type": "short", "num": 6, "chapter": 4, "stem": "简述变间隙式电感传感器的工作原理，并说明为什么常采用差动结构。", "points": ["工作原理：线圈、铁芯与衔铁构成磁路，气隙δ随被测位移变化；气隙改变使磁路磁阻变化，线圈自感 L = N²μ0A/(2δ) 随之变化，经测量电路转换为电压输出。", "单线圈式的缺点：灵敏度 S ∝ 1/δ²，非线性严重，量程小。", "差动结构：两个线圈共用一个活动衔铁，位移使一个气隙增大、另一个减小，两线圈电感一增一减，输出取差值。", "差动的优点：灵敏度提高一倍；偶次非线性项相消，线性度显著改善；温度、电源波动等共模干扰相互抵消。"], "answer": "工作原理：线圈、铁芯与衔铁构成磁路，气隙δ随被测位移变化；气隙改变使磁路磁阻变化，线圈自感 L = N²μ0A/(2δ) 随之变化，经测量电路转换为电压输出。\n单线圈式的缺点：灵敏度 S ∝ 1/δ²，非线性严重，量程小。\n差动结构：两个线圈共用一个活动衔铁，位移使一个气隙增大、另一个减小，两线圈电感一增一减，输出取差值。\n差动的优点：灵敏度提高一倍；偶次非线性项相消，线性度显著改善；温度、电源波动等共模干扰相互抵消。", "explanation": "差动结构是传感器提高灵敏度、改善线性、抑制共模干扰的通用手段，在电感式、电容式传感器和应变电桥中均广泛应用。", "source_slide": 26}, {"id": "short-07", "type": "short", "num": 7, "chapter": 4, "stem": "简述电涡流式传感器的工作原理、特点及主要应用。", "points": ["原理：线圈通以高频激励电流时产生交变磁场；金属导体靠近线圈时，导体内感应出电涡流；涡流产生反向磁场，使线圈的等效阻抗（电感、品质因数）发生变化。被测量（如位移）改变线圈与导体间的距离，从而改变涡流强弱和线圈阻抗，经测量电路转换为电压输出。", "特点：结构简单、非接触测量、灵敏度高、频响范围宽、抗油污水汽干扰能力强。", "应用：位移与振幅测量、转速测量、金属板材厚度测量、金属探伤、接近开关等。"], "answer": "原理：线圈通以高频激励电流时产生交变磁场；金属导体靠近线圈时，导体内感应出电涡流；涡流产生反向磁场，使线圈的等效阻抗（电感、品质因数）发生变化。被测量（如位移）改变线圈与导体间的距离，从而改变涡流强弱和线圈阻抗，经测量电路转换为电压输出。\n特点：结构简单、非接触测量、灵敏度高、频响范围宽、抗油污水汽干扰能力强。\n应用：位移与振幅测量、转速测量、金属板材厚度测量、金属探伤、接近开关等。", "explanation": "涡流穿透深度 h ≈ √(ρ/(πμf)) 与激励频率的平方根成反比：高频反射式用于位移、振动测量，低频透射式用于厚度测量。", "source_slide": 27}, {"id": "short-08", "type": "short", "num": 8, "chapter": 5, "stem": "电容式传感器有哪几种类型？各适用于测量什么参数？", "points": ["变极距型：改变极距d。灵敏度高，但非线性严重、量程小，适于微小位移（微米级）测量，常做成差动式。", "变面积型：改变极板覆盖面积A。输出线性好、量程较大，适于较大的线位移和角位移测量。", "变介质型：改变介质的介电常数ε或介质充填状态。适于液位、料位、介质厚度、湿度等测量。"], "answer": "变极距型：改变极距d。灵敏度高，但非线性严重、量程小，适于微小位移（微米级）测量，常做成差动式。\n变面积型：改变极板覆盖面积A。输出线性好、量程较大，适于较大的线位移和角位移测量。\n变介质型：改变介质的介电常数ε或介质充填状态。适于液位、料位、介质厚度、湿度等测量。", "explanation": "三种类型均基于 C = εA/d；变极距型灵敏度最高但非线性最大，变面积型线性最好。", "source_slide": 28}, {"id": "short-09", "type": "short", "num": 9, "chapter": 5, "stem": "为什么变极距型电容传感器常采用差动结构？差动结构有哪些优点？", "points": ["单极式变极距型输出非线性严重：ΔC/C = (Δd/d)·1/(1 - Δd/d)，仅当Δd远小于d时才近似线性。", "差动结构：动极板置于两个定极板之间，位移使一侧电容增大、另一侧减小，输出取两电容之差。", "优点一：灵敏度提高一倍，ΔC/C ≈ 2Δd/d。", "优点二：偶次非线性项相消，非线性误差大大减小。", "优点三：温度、湿度、电源波动等共模干扰相互抵消。"], "answer": "单极式变极距型输出非线性严重：ΔC/C = (Δd/d)·1/(1 - Δd/d)，仅当Δd远小于d时才近似线性。\n差动结构：动极板置于两个定极板之间，位移使一侧电容增大、另一侧减小，输出取两电容之差。\n优点一：灵敏度提高一倍，ΔC/C ≈ 2Δd/d。\n优点二：偶次非线性项相消，非线性误差大大减小。\n优点三：温度、湿度、电源波动等共模干扰相互抵消。", "explanation": "差动是电容式传感器最常用的结构形式，其思想同样适用于电感式传感器和应变电桥。", "source_slide": 29}, {"id": "short-10", "type": "short", "num": 10, "chapter": 6, "stem": "什么是压电效应和逆压电效应？为什么压电式传感器不能测量静态量？", "points": ["压电效应（正压电效应）：某些电介质沿一定方向受力变形时内部极化，表面出现符号相反的电荷，电荷量与外力成正比，外力去除后电荷消失。", "逆压电效应：对压电材料施加电场时，材料产生机械变形（电致伸缩）。", "不能测静态量的原因：压电元件产生的电荷量很小，且元件本身存在泄漏电阻，测量回路不可避免地存在放电通道，电荷经放大器输入电阻逐渐泄漏，输出电压趋于零。", "因此压电式传感器只能测量动态（变化）的力、振动、加速度等，不能测量恒定的静态量。"], "answer": "压电效应（正压电效应）：某些电介质沿一定方向受力变形时内部极化，表面出现符号相反的电荷，电荷量与外力成正比，外力去除后电荷消失。\n逆压电效应：对压电材料施加电场时，材料产生机械变形（电致伸缩）。\n不能测静态量的原因：压电元件产生的电荷量很小，且元件本身存在泄漏电阻，测量回路不可避免地存在放电通道，电荷经放大器输入电阻逐渐泄漏，输出电压趋于零。\n因此压电式传感器只能测量动态（变化）的力、振动、加速度等，不能测量恒定的静态量。", "explanation": "配接电荷放大器可改善低频响应、扩展可用频带的下限，但仍无法测量真正的静态量（直流分量）。", "source_slide": 30}, {"id": "short-11", "type": "short", "num": 11, "chapter": 6, "stem": "电荷放大器与电压放大器相比有什么优点？", "points": ["电荷放大器是带电容负反馈的高增益运算放大器，输出 Uo = -q/Cf，仅与电荷量q和反馈电容Cf有关。", "优点一：输出（灵敏度）与电缆电容无关，电缆长度变化无需重新标定，适合远距离测量。", "优点二：低频响应好，下限截止频率低，可测量变化较缓慢的信号。", "缺点：电路较复杂、成本较高。"], "answer": "电荷放大器是带电容负反馈的高增益运算放大器，输出 Uo = -q/Cf，仅与电荷量q和反馈电容Cf有关。\n优点一：输出（灵敏度）与电缆电容无关，电缆长度变化无需重新标定，适合远距离测量。\n优点二：低频响应好，下限截止频率低，可测量变化较缓慢的信号。\n缺点：电路较复杂、成本较高。", "explanation": "电压放大器的输出与总电容 C = Ca + Cc + Ci 有关，其中电缆电容Cc随电缆长度变化，使灵敏度不稳定；这是电荷放大器成为压电传感器主流配接电路的原因。", "source_slide": 31}, {"id": "short-12", "type": "short", "num": 12, "chapter": 7, "stem": "简述霍尔效应的原理，并说明霍尔电势的大小与哪些因素有关。", "points": ["原理：将半导体薄片置于磁场中，当控制电流方向与磁场方向垂直时，载流子受洛伦兹力作用向薄片一侧偏转并积累，在垂直于电流和磁场的方向上建立电场；当电场力与洛伦兹力平衡时，两侧面间形成稳定的霍尔电势。", "表达式：UH = KHIB = (RH/d)·IB。", "霍尔电势与控制电流I成正比，与磁感应强度B成正比。", "霍尔灵敏度 KH = 1/(ned)：与载流子浓度n成反比（半导体载流子浓度低，霍尔效应显著），与薄片厚度d成反比（越薄灵敏度越高）。"], "answer": "原理：将半导体薄片置于磁场中，当控制电流方向与磁场方向垂直时，载流子受洛伦兹力作用向薄片一侧偏转并积累，在垂直于电流和磁场的方向上建立电场；当电场力与洛伦兹力平衡时，两侧面间形成稳定的霍尔电势。\n表达式：UH = KHIB = (RH/d)·IB。\n霍尔电势与控制电流I成正比，与磁感应强度B成正比。\n霍尔灵敏度 KH = 1/(ned)：与载流子浓度n成反比（半导体载流子浓度低，霍尔效应显著），与薄片厚度d成反比（越薄灵敏度越高）。", "explanation": "常用材料有锗、硅、砷化铟、锑化铟、砷化镓等；霍尔元件可测量磁场、电流、位移、转速等，也可构成霍尔开关。", "source_slide": 32}, {"id": "short-13", "type": "short", "num": 13, "chapter": 7, "stem": "霍尔元件的主要误差有哪些？如何减小或补偿？", "points": ["零位误差：不等位电势——两霍尔电极装配不对称或材料电阻率不均，使两电极不位于同一等位面；寄生直流电势——控制电流为交流时，电极接触势垒的整流效应等引起。", "温度误差：温度变化引起载流子浓度和迁移率变化，使霍尔电势及输入、输出电阻发生变化。", "不等位电势的补偿：采用电桥平衡原理，在霍尔电极间接入调零补偿网络（调节平衡电阻）。", "寄生直流电势的减小：改善电极接触（如氧化处理）、采用交流激励并适当提高激励频率。", "温度误差的补偿：恒流源供电、合理选择负载电阻、接入热敏电阻补偿网络、恒温措施等。"], "answer": "零位误差：不等位电势——两霍尔电极装配不对称或材料电阻率不均，使两电极不位于同一等位面；寄生直流电势——控制电流为交流时，电极接触势垒的整流效应等引起。\n温度误差：温度变化引起载流子浓度和迁移率变化，使霍尔电势及输入、输出电阻发生变化。\n不等位电势的补偿：采用电桥平衡原理，在霍尔电极间接入调零补偿网络（调节平衡电阻）。\n寄生直流电势的减小：改善电极接触（如氧化处理）、采用交流激励并适当提高激励频率。\n温度误差的补偿：恒流源供电、合理选择负载电阻、接入热敏电阻补偿网络、恒温措施等。", "explanation": "温度误差是霍尔元件最主要的误差来源，恒流供电结合热敏元件补偿是工程上最常用的方案。", "source_slide": 33}, {"id": "short-14", "type": "short", "num": 14, "chapter": 8, "stem": "什么是外光电效应和内光电效应？各对应哪些典型光电器件？", "points": ["【外光电效应 · 逸出】物体受光照后，内部电子吸收光子能量（hν ≥ A，A为逸出功）而逸出物体表面向外发射的现象，遵循爱因斯坦光电方程。\n典型器件：光电管、光电倍增管（真空器件）。", "【内光电效应 · 不逸出】光照使物体（半导体）的导电性能发生变化或产生电动势的现象。\n光电导效应：光照使半导体电阻率下降，典型器件为光敏电阻。\n光生伏特效应：光照在PN结产生光生电动势，典型器件为光电池、光敏二极管、光敏三极管。"], "answer": "【外光电效应 · 逸出】物体受光照后，内部电子吸收光子能量（hν ≥ A，A为逸出功）而逸出物体表面向外发射的现象，遵循爱因斯坦光电方程。\n典型器件：光电管、光电倍增管（真空器件）。\n【内光电效应 · 不逸出】光照使物体（半导体）的导电性能发生变化或产生电动势的现象。\n光电导效应：光照使半导体电阻率下降，典型器件为光敏电阻。\n光生伏特效应：光照在PN结产生光生电动势，典型器件为光电池、光敏二极管、光敏三极管。", "explanation": "外光电效应器件响应快、灵敏度极高，但体积大、需高压电源；内光电效应器件为固态器件，体积小、使用方便，应用最广。", "source_slide": 34}, {"id": "short-15", "type": "short", "num": 15, "chapter": 8, "stem": "简述光敏电阻、光敏二极管和光电池的工作原理及特点。", "points": ["光敏电阻：基于光电导效应。无光照时暗电阻很大，光照时激发出载流子、阻值显著下降。特点：无极性、结构简单、灵敏度高、价格低；但响应速度慢、光照特性线性较差，多用于开关量检测。", "光敏二极管：PN结反向偏置使用。无光照时仅有很小的反向暗电流；光照产生光生载流子，反向电流随照度增大而增大。特点：线性好、响应速度快，适于光信号检测与光电耦合。", "光电池：基于光生伏特效应，PN结受光照产生光生电动势，可直接对外输出电压，无需外加电源。特点：开路电压与照度呈非线性，短路电流与照度呈良好线性；既可作检测元件，也可作电源（如硅太阳能电池）。"], "answer": "光敏电阻：基于光电导效应。无光照时暗电阻很大，光照时激发出载流子、阻值显著下降。特点：无极性、结构简单、灵敏度高、价格低；但响应速度慢、光照特性线性较差，多用于开关量检测。\n光敏二极管：PN结反向偏置使用。无光照时仅有很小的反向暗电流；光照产生光生载流子，反向电流随照度增大而增大。特点：线性好、响应速度快，适于光信号检测与光电耦合。\n光电池：基于光生伏特效应，PN结受光照产生光生电动势，可直接对外输出电压，无需外加电源。特点：开路电压与照度呈非线性，短路电流与照度呈良好线性；既可作检测元件，也可作电源（如硅太阳能电池）。", "explanation": "光敏三极管相当于光敏二极管与三极管放大电路的组合，灵敏度更高，但线性与响应速度稍差。", "source_slide": 35}]};
+
+    (() => {
+      'use strict';
+      const KEY = 'sensorlab_workbench_v2';
+      const $ = (s, r = document) => r.querySelector(s);
+      const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+      const state = Object.assign({
+        theme: 'light',
+        view: 'lab',
+        activeSim: 'dynamic',
+        activeCh: 1,
+        cloze: false,
+        mastered: {},     // cardId -> true
+        qAns: {},         // qid -> { choice, ok }
+        fcKnown: {},      // fcId -> 'known' | 'weak'
+      }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } })());
+
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} }
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1600);
+      }
+
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      function fmtMath(raw) {
+        let s = esc(raw);
+        const rules = [
+          [/ΔLmax/g, 'ΔL<sub>max</sub>'], [/ΔHmax/g, 'ΔH<sub>max</sub>'],
+          [/YFS/g, 'Y<sub>FS</sub>'], [/γL/g, 'γ<sub>L</sub>'], [/γH/g, 'γ<sub>H</sub>'],
+          [/ωn/g, 'ω<sub>n</sub>'], [/ωmax/g, 'ω<sub>max</sub>'],
+          [/μ0/g, 'μ<sub>0</sub>'], [/ε0/g, 'ε<sub>0</sub>'], [/εr/g, 'ε<sub>r</sub>'],
+          [/δ0/g, 'δ<sub>0</sub>'], [/d0/g, 'd<sub>0</sub>'],
+          [/\bUo([124]?)\b/g, 'U<sub>o$1</sub>'], [/\bUi\b/g, 'U<sub>i</sub>'],
+          [/\bUH\b/g, 'U<sub>H</sub>'], [/\bKH\b/g, 'K<sub>H</sub>'], [/\bRH\b/g, 'R<sub>H</sub>'],
+          [/\bCf\b/g, 'C<sub>f</sub>'], [/\bCx\b/g, 'C<sub>x</sub>'], [/\bCi\b/g, 'C<sub>i</sub>'],
+          [/\bCa\b/g, 'C<sub>a</sub>'], [/\bCc\b/g, 'C<sub>c</sub>'],
+          [/\bd11\b/g, 'd<sub>11</sub>'], [/\bFx\b/g, 'F<sub>x</sub>'], [/\bQx\b/g, 'Q<sub>x</sub>'],
+          [/\bR([1-4])\b/g, 'R<sub>$1</sub>'],
+        ];
+        for (const [re, rep] of rules) s = s.replace(re, rep);
+        return s;
+      }
+      function fmtCloze(raw) {
+        return fmtMath(raw).replace(/\{\{([^}]+)\}\}/g, (_, t) => `<span class="cloze" tabindex="0" role="button">${t}</span>`);
+      }
+
+      /* ===== Theme & Cloze ===== */
+      function applyTheme(t) {
+        state.theme = t;
+        document.documentElement.setAttribute('data-theme', t);
+        $('#btn-theme').textContent = t === 'dark' ? '☀️ 亮色' : '🌙 示波器暗黑';
+        save();
+        drawActiveSim();
+      }
+      $('#btn-theme').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+
+      function applyCloze(on) {
+        state.cloze = !!on;
+        document.body.classList.toggle('cloze-on', state.cloze);
+        $('#btn-cloze').className = state.cloze ? 'btn btn--coral' : 'btn btn--soft-coral';
+        $('#cloze-lbl').textContent = state.cloze ? '挖空中' : '挖空模式';
+        if (state.cloze) $$('.cloze.rev').forEach(el => el.classList.remove('rev'));
+        save();
+      }
+      $('#btn-cloze').addEventListener('click', () => {
+        applyCloze(!state.cloze);
+        toast(state.cloze ? '挖空模式已开启：点击红框逐一揭晓' : '已退出挖空模式');
+      });
+      document.addEventListener('click', e => {
+        const c = e.target.closest('.cloze');
+        if (c && state.cloze) c.classList.toggle('rev');
+      });
+
+      /* ===== Navigation & Views ===== */
+      function closeRail() { $('#rail').classList.remove('open'); $('#rail-backdrop').classList.remove('open'); }
+      $('#btn-menu').addEventListener('click', () => { $('#rail').classList.toggle('open'); $('#rail-backdrop').classList.toggle('open'); });
+      $('#rail-backdrop').addEventListener('click', closeRail);
+
+      function switchView(v) {
+        state.view = v;
+        save();
+        $$('.view').forEach(el => el.classList.toggle('active', el.id === `view-${v}`));
+        $$('#mode-nav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+        const titles = {
+          lab: '物理仿真实验室 <span>6 台实时交互仪表 · 拖动参数直击原理</span>',
+          chapter: `分章精读 · 第${state.activeCh}章 <span>左栏考点挖空 · 右栏公式与真题即时练</span>`,
+          flashcards: '闪卡主动回忆台 <span>Space 翻面 · 1 标生疏 · 2 标掌握</span>',
+          bank: '155 题智能诊断题库 <span>按章掌握度一览 · 错题筛选与解析</span>',
+        };
+        $('#crumb-title').innerHTML = titles[v] || '';
+        renderRailChapters();
+        if (v === 'lab') requestAnimationFrame(drawActiveSim);
+        if (v === 'chapter') renderChapterDeck(state.activeCh);
+        if (v === 'flashcards') renderFlashcard();
+        if (v === 'bank') renderBank();
+        closeRail();
+      }
+
+      $$('#mode-nav .nav-item').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+      function renderRailChapters() {
+        const allCards = DATA.chapters.flatMap(c => c.cards);
+        const doneCards = allCards.filter(c => state.mastered[c.id]).length;
+        const doneQs = Object.keys(state.qAns).length;
+        const pct = Math.round((doneCards / allCards.length) * 100);
+        $('#rail-pct').textContent = pct + '%';
+        $('#rail-bar').style.width = pct + '%';
+        $('#rail-cards').textContent = `卡片 ${doneCards}/${allCards.length}`;
+        $('#rail-qs').textContent = `刷题 ${doneQs}/${DATA.questions.length}`;
+        $('#pill-bank').textContent = `${doneQs}/${DATA.questions.length}`;
+
+        $('#chapter-nav').innerHTML = DATA.chapters.map(ch => {
+          const cd = ch.cards.filter(c => state.mastered[c.id]).length;
+          const dotCls = cd === ch.cards.length ? 'done' : cd > 0 ? 'partial' : '';
+          const active = state.view === 'chapter' && state.activeCh === ch.id;
+          return `
+            <button type="button" class="nav-item${active ? ' active' : ''}" data-goch="${ch.id}">
+              <span class="nav-item__l"><span class="ch-dot ${dotCls}"></span><span class="lbl">${ch.code} ${ch.title}</span></span>
+              <span class="nav-pill">${cd}/${ch.cards.length}</span>
+            </button>
+          `;
+        }).join('');
+        $$('[data-goch]').forEach(b => b.addEventListener('click', () => {
+          state.activeCh = Number(b.dataset.goch);
+          switchView('chapter');
+        }));
+      }
+
+      /* ===== VIEW 2: FOCUSED CHAPTER DECK ===== */
+      let miniQIdx = {};
+      function renderChapterDeck(chId) {
+        const ch = DATA.chapters.find(c => c.id === chId) || DATA.chapters[0];
+        const chQs = DATA.questions.filter(q => q.chapter === ch.id && q.type === 'mcq');
+        if (miniQIdx[ch.id] === undefined) miniQIdx[ch.id] = 0;
+        const qi = miniQIdx[ch.id] % chQs.length;
+        const q = chQs[qi];
+        const rec = q ? state.qAns[q.id] : null;
+
+        const simBtn = ch.simId
+          ? `<button type="button" class="btn btn--blue js-open-sim" data-sim="${ch.simId}">📡 打开本章物理仿真</button>`
+          : '';
+
+        const cardsHtml = ch.cards.map(c => {
+          const m = !!state.mastered[c.id];
+          return `
+            <article class="k-card${m ? ' mastered' : ''}">
+              <div class="k-card__head">
+                <div>
+                  <span class="k-badge${c.isFormula ? ' k-badge--f' : ''}">${esc(c.tag)}</span>
+                  <h3 class="k-card__title">${esc(c.title)}</h3>
+                </div>
+                <button type="button" class="btn btn--sm ${m ? 'btn--emerald' : ''}" data-mcard="${c.id}">${m ? '✓ 已掌握' : '标为掌握'}</button>
+              </div>
+              <ul class="k-ul">${c.bullets.map(b => `<li>${fmtCloze(b)}</li>`).join('')}</ul>
+            </article>
+          `;
+        }).join('');
+
+        const formulasHtml = ch.formulas.map(([k, v]) => `
+          <div class="f-row">
+            <div class="f-row__k">${esc(k)}</div>
+            <div class="f-row__v">${fmtCloze('{{' + v + '}}')}</div>
+          </div>
+        `).join('');
+
+        let miniQHtml = '';
+        if (q) {
+          const opts = q.options.map(o => {
+            let cls = 'mini-opt';
+            if (rec) {
+              if (o.key === q.answer) cls += ' ok';
+              else if (o.key === rec.choice) cls += ' bad';
+            }
+            return `<button type="button" class="${cls}" data-mq-pick="${o.key}"><strong>${o.key}.</strong> ${fmtMath(o.text)}</button>`;
+          }).join('');
+          miniQHtml = `
+            <div class="mini-q-stem">No.${q.num} ${fmtMath(q.stem)}</div>
+            <div>${opts}</div>
+            ${rec ? `<div class="mini-exp"><strong>正解 ${q.answer}：</strong>${fmtMath(q.explanation)}</div>` : ''}
+            <div style="display:flex;justify-content:space-between;margin-top:10px;">
+              <button type="button" class="btn btn--sm" id="mq-prev">‹ 上一题</button>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--muted);align-self:center;">${qi + 1} / ${chQs.length}</span>
+              <button type="button" class="btn btn--sm btn--soft-blue" id="mq-next">下一题 ›</button>
+            </div>
+          `;
+        }
+
+        const prevCh = ch.id > 1 ? `<button type="button" class="btn btn--sm" data-stepch="${ch.id - 1}">← 第${ch.id - 1}章</button>` : '';
+        const nextCh = ch.id < 8 ? `<button type="button" class="btn btn--sm btn--soft-blue" data-stepch="${ch.id + 1}">第${ch.id + 1}章 →</button>` : '';
+
+        $('#chapter-deck-mount').innerHTML = `
+          <div class="ch-banner">
+            <div>
+              <div class="ch-banner__code">${ch.code} · 本章共 ${DATA.questions.filter(x => x.chapter === ch.id).length} 道配套原题</div>
+              <h1 class="ch-banner__h1">${ch.title}</h1>
+              <div class="ch-banner__sub">${ch.subtitle}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              ${simBtn}${prevCh}${nextCh}
+            </div>
+          </div>
+          <div class="ch-deck-grid">
+            <div>${cardsHtml}</div>
+            <div class="pinboard">
+              <div class="pin-card">
+                <div class="pin-card__h"><span>本章公式速记钉板</span><span>支持挖空</span></div>
+                ${formulasHtml}
+              </div>
+              <div class="pin-card">
+                <div class="pin-card__h"><span>本章随堂真题抽查</span><span>单选 ${chQs.length} 题</span></div>
+                ${miniQHtml}
+              </div>
+            </div>
+          </div>
+        `;
+
+        $$('[data-mcard]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.mcard;
+          if (state.mastered[id]) delete state.mastered[id]; else state.mastered[id] = true;
+          save(); renderRailChapters(); renderChapterDeck(ch.id);
+        }));
+        $$('[data-stepch]').forEach(b => b.addEventListener('click', () => {
+          state.activeCh = Number(b.dataset.stepch); switchView('chapter');
+        }));
+        $$('.js-open-sim').forEach(b => b.addEventListener('click', () => {
+          state.activeSim = b.dataset.sim;
+          selectSim(state.activeSim);
+          switchView('lab');
+        }));
+        if (q) {
+          $$('[data-mq-pick]').forEach(b => b.addEventListener('click', () => {
+            const pick = b.dataset.mqPick;
+            state.qAns[q.id] = { choice: pick, ok: pick === q.answer };
+            save(); renderRailChapters(); renderChapterDeck(ch.id);
+          }));
+          $('#mq-prev').addEventListener('click', () => { miniQIdx[ch.id] = (qi - 1 + chQs.length) % chQs.length; renderChapterDeck(ch.id); });
+          $('#mq-next').addEventListener('click', () => { miniQIdx[ch.id] = (qi + 1) % chQs.length; renderChapterDeck(ch.id); });
+        }
+      }
+
+      /* ===== VIEW 3: FLASHCARD ARENA ===== */
+      let fcCat = 'all', fcIdx = 0, fcFlipped = false, fcOrder = DATA.flashcards.slice();
+      function getFcList() {
+        return fcOrder.filter(c => {
+          if (fcCat === 'all') return true;
+          if (fcCat === 'weak') return state.fcKnown[c.id] === 'weak' || !state.fcKnown[c.id];
+          return c.cat === fcCat;
+        });
+      }
+      function renderFlashcard() {
+        const list = getFcList();
+        const weakCnt = DATA.flashcards.filter(c => state.fcKnown[c.id] !== 'known').length;
+        $('#pill-fc').textContent = `${DATA.flashcards.length - weakCnt}/${DATA.flashcards.length}`;
+        if (!list.length) {
+          $('#fc-stage').innerHTML = `<div class="flashcard" style="align-items:center;justify-content:center;text-align:center;">
+            <div style="font-size:20px;font-weight:700;color:var(--emerald);">🎉 当前分类下的闪卡已全部标记掌握！</div>
+            <button type="button" class="btn btn--blue" id="fc-reset-cat">切换回全部闪卡</button>
+          </div>`;
+          $('#fc-reset-cat').addEventListener('click', () => { fcCat = 'all'; $$('[data-fccat]').forEach(p => p.classList.toggle('active', p.dataset.fccat === 'all')); fcIdx = 0; renderFlashcard(); });
+          return;
+        }
+        if (fcIdx >= list.length) fcIdx = 0;
+        if (fcIdx < 0) fcIdx = list.length - 1;
+        const card = list[fcIdx];
+        const st = state.fcKnown[card.id];
+        const stBadge = st === 'known' ? '<span style="color:var(--emerald);font-weight:700;">✓ 已掌握</span>'
+          : st === 'weak' ? '<span style="color:var(--coral);font-weight:700;">! 生疏待复盘</span>' : '未评估';
+
+        $('#fc-stage').innerHTML = `
+          <div class="flashcard" id="fc-card-box">
+            <div class="fc-meta">
+              <span class="k-badge">${esc(card.tag)}</span>
+              <span>${fcIdx + 1} / ${list.length} · ${stBadge}</span>
+            </div>
+            <div class="fc-q">${fmtMath(card.q)}</div>
+            <div class="fc-a-box${fcFlipped ? '' : ' masked'}">
+              ${fcFlipped ? fmtMath(card.a) : '点击卡片或按 Space 键揭晓参考答案'}
+            </div>
+          </div>
+          <div class="arena-actions">
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" id="fc-prev">← 上一张</button>
+              <button type="button" class="btn" id="fc-next">下一张 →</button>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn--soft-coral" id="fc-weak">1 · 生疏再练</button>
+              <button type="button" class="btn btn--emerald" id="fc-known">2 · 已掌握 ✓</button>
+            </div>
+          </div>
+        `;
+        $('#fc-card-box').addEventListener('click', () => { fcFlipped = !fcFlipped; renderFlashcard(); });
+        $('#fc-prev').addEventListener('click', () => { fcIdx--; fcFlipped = false; renderFlashcard(); });
+        $('#fc-next').addEventListener('click', () => { fcIdx++; fcFlipped = false; renderFlashcard(); });
+        $('#fc-weak').addEventListener('click', () => { state.fcKnown[card.id] = 'weak'; save(); fcIdx++; fcFlipped = false; renderFlashcard(); });
+        $('#fc-known').addEventListener('click', () => { state.fcKnown[card.id] = 'known'; save(); fcIdx++; fcFlipped = false; renderFlashcard(); });
+      }
+      $$('[data-fccat]').forEach(p => p.addEventListener('click', () => {
+        fcCat = p.dataset.fccat;
+        $$('[data-fccat]').forEach(x => x.classList.toggle('active', x.dataset.fccat === fcCat));
+        fcIdx = 0; fcFlipped = false; renderFlashcard();
+      }));
+      $('#btn-fc-shuffle').addEventListener('click', () => {
+        fcOrder = fcOrder.slice().sort(() => Math.random() - 0.5);
+        fcIdx = 0; fcFlipped = false; renderFlashcard(); toast('闪卡顺序已打乱');
+      });
+
+      /* ===== VIEW 4: 155 QUESTION BANK ===== */
+      let bankCh = 0, bankType = 'all';
+      function renderBank() {
+        $('#diag-bars').innerHTML = DATA.chapters.map(ch => {
+          const qs = DATA.questions.filter(q => q.chapter === ch.id);
+          const ok = qs.filter(q => state.qAns[q.id] && state.qAns[q.id].ok).length;
+          return `
+            <button type="button" class="diag-cell${bankCh === ch.id ? ' active' : ''}" data-bch="${ch.id}">
+              <div class="diag-cell__ch">${ch.code}</div>
+              <div class="diag-cell__n">${ch.title}</div>
+              <div class="diag-cell__m">${ok} / ${qs.length} ✓</div>
+            </button>
+          `;
+        }).join('');
+        $$('[data-bch]').forEach(b => b.addEventListener('click', () => {
+          const c = Number(b.dataset.bch);
+          bankCh = bankCh === c ? 0 : c;
+          renderBank();
+        }));
+
+        const kw = ($('#bank-search').value || '').trim().toLowerCase();
+        const list = DATA.questions.filter(q => {
+          if (bankCh && q.chapter !== bankCh) return false;
+          if (bankType === 'wrong') return state.qAns[q.id] && !state.qAns[q.id].ok;
+          if (bankType !== 'all' && q.type !== bankType) return false;
+          if (kw) {
+            const hay = (q.stem + ' ' + q.answer + ' ' + q.explanation + ' ' + (q.options ? q.options.map(o => o.text).join(' ') : '')).toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        });
+
+        const tMap = { mcq: '单选', fill: '填空', short: '简答' };
+        $('#bank-list').innerHTML = list.length ? list.map(q => {
+          const rec = state.qAns[q.id];
+          let body = '';
+          if (q.type === 'mcq') {
+            body = `<div class="q-row__opts">${q.options.map(o => {
+              let cls = 'mini-opt';
+              if (rec) {
+                if (o.key === q.answer) cls += ' ok';
+                else if (o.key === rec.choice) cls += ' bad';
+              }
+              return `<button type="button" class="${cls}" data-bq="${q.id}" data-bp="${o.key}"><strong>${o.key}.</strong> ${fmtMath(o.text)}</button>`;
+            }).join('')}</div>` + (rec ? `<div class="mini-exp"><strong>正解 ${q.answer}：</strong>${fmtMath(q.explanation)}</div>` : '');
+          } else {
+            const rev = !!rec;
+            const ansHtml = q.type === 'short'
+              ? (q.points || []).map((p, i) => `<div>${i + 1}. ${fmtMath(p)}</div>`).join('') + `<div style="margin-top:6px;opacity:.85;">${fmtMath(q.explanation)}</div>`
+              : `<strong>答案：</strong>${fmtMath(q.answer)}<br/><strong>解析：</strong>${fmtMath(q.explanation)}`;
+            body = `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn--sm ${rev ? 'btn--soft-emerald' : 'btn--soft-blue'}" data-brev="${q.id}">${rev ? '收起答案' : '展开答案与解析'}</button>
+              ${rev ? `<button type="button" class="btn btn--sm btn--soft-coral" data-bmark-bad="${q.id}">标为错题</button>` : ''}
+            </div>` + (rev ? `<div class="mini-exp">${ansHtml}</div>` : '');
+          }
+          return `
+            <div class="q-row" id="qrow-${q.id}">
+              <div class="q-row__meta"><span class="k-badge">${tMap[q.type]} No.${q.num}</span><span>第 ${q.chapter} 章</span></div>
+              <div style="font-weight:700;font-size:14.5px;">${fmtMath(q.stem)}</div>
+              ${body}
+            </div>
+          `;
+        }).join('') : `<div class="q-row" style="text-align:center;color:var(--muted);">未找到匹配的题目</div>`;
+
+        $$('[data-bq]').forEach(b => b.addEventListener('click', () => {
+          const q = DATA.questions.find(x => x.id === b.dataset.bq);
+          state.qAns[q.id] = { choice: b.dataset.bp, ok: b.dataset.bp === q.answer };
+          save(); renderRailChapters(); renderBank();
+        }));
+        $$('[data-brev]').forEach(b => b.addEventListener('click', () => {
+          const id = b.dataset.brev;
+          if (state.qAns[id]) delete state.qAns[id]; else state.qAns[id] = { choice: 'seen', ok: true };
+          save(); renderRailChapters(); renderBank();
+        }));
+        $$('[data-bmark-bad]').forEach(b => b.addEventListener('click', () => {
+          state.qAns[b.dataset.bmarkBad] = { choice: 'bad', ok: false };
+          save(); renderRailChapters(); renderBank(); toast('已记入错题筛选');
+        }));
+      }
+      $$('[data-bt]').forEach(p => p.addEventListener('click', () => {
+        bankType = p.dataset.bt;
+        $$('[data-bt]').forEach(x => x.classList.toggle('active', x.dataset.bt === bankType));
+        renderBank();
+      }));
+      $('#bank-search').addEventListener('input', renderBank);
+
+      /* ===== Global Ctrl+K Command Palette ===== */
+      function openPalette() {
+        $('#pal-mask').classList.add('open');
+        $('#pal-input').value = '';
+        $('#pal-input').focus();
+        renderPalette('');
+      }
+      function closePalette() { $('#pal-mask').classList.remove('open'); }
+      $('#btn-open-pal').addEventListener('click', openPalette);
+      $('#pal-mask').addEventListener('click', e => { if (e.target === $('#pal-mask')) closePalette(); });
+
+      const SIM_INDEX = [
+        { sim: 'dynamic', title: '二阶阻尼与幅频分析仪', sub: '第二章 · ζ = 0.707 · 阶跃超调 · 固有频率 ωn' },
+        { sim: 'bridge', title: '惠斯通电桥电路与非线性仿真', sub: '第三章 · 单臂/半桥/全桥 · 1:2:4 · 非线性误差 ΔR/2R' },
+        { sim: 'diff', title: '变隙电感 & 变极距电容差动线性化', sub: '第四、五章 · 差动灵敏度×2 · 运放线性电路' },
+        { sim: 'piezo', title: '压电电荷泄漏与电荷放大器对比', sub: '第六章 · 不能测静态量 · 电缆电容 Cc 影响' },
+        { sim: 'hall', title: '霍尔效应载流子洛伦兹偏转实验', sub: '第七章 · UH = KH·I·B · 半导体 vs 金属' },
+        { sim: 'eddy-moire', title: '电涡流趋肤深度 & 光栅莫尔条纹', sub: '第四、八章 · h ∝ 1/√f · B = W/θ 光学放大' },
+      ];
+
+      function renderPalette(q) {
+        const kw = q.trim().toLowerCase();
+        const hits = [];
+        SIM_INDEX.forEach(s => {
+          if (!kw || (s.title + s.sub).toLowerCase().includes(kw)) {
+            hits.push({ kind: '仿真', title: s.title, sub: s.sub, act: () => { selectSim(s.sim); switchView('lab'); } });
+          }
+        });
+        DATA.chapters.forEach(ch => {
+          ch.cards.forEach(c => {
+            const txt = c.title + ' ' + c.bullets.join(' ');
+            if (!kw || txt.toLowerCase().includes(kw)) {
+              hits.push({ kind: ch.code, title: c.title, sub: ch.title + ' · ' + c.tag, act: () => { state.activeCh = ch.id; switchView('chapter'); } });
+            }
+          });
+        });
+        if (kw) {
+          DATA.questions.forEach(item => {
+            if ((item.stem + ' ' + item.answer).toLowerCase().includes(kw)) {
+              hits.push({ kind: `题 No.${item.num}`, title: item.stem.slice(0, 56), sub: `第${item.chapter}章 · 答案：${item.answer.slice(0, 24)}`, act: () => {
+                bankCh = item.chapter; bankType = 'all'; $('#bank-search').value = kw; switchView('bank');
+              }});
+            }
+          });
+        }
+        const shown = hits.slice(0, 18);
+        $('#pal-list').innerHTML = shown.length ? shown.map((h, i) => `
+          <button type="button" class="pal-hit" data-pi="${i}">
+            <div><div class="pal-hit__t">${esc(h.title)}</div><div class="pal-hit__s">${esc(h.sub)}</div></div>
+            <span class="k-badge">${esc(h.kind)}</span>
+          </button>
+        `).join('') : `<div style="padding:18px;text-align:center;color:var(--muted);">未找到与「${esc(q)}」相关的内容</div>`;
+        $$('[data-pi]').forEach(b => b.addEventListener('click', () => { closePalette(); shown[Number(b.dataset.pi)].act(); }));
+      }
+      $('#pal-input').addEventListener('input', e => renderPalette(e.target.value));
+
+      /* Global Keyboard Shortcuts */
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+        if (e.key === 'Escape') { closePalette(); closeRail(); return; }
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (e.key.toLowerCase() === 'm') { e.preventDefault(); $('#btn-cloze').click(); return; }
+        if (state.view === 'flashcards') {
+          if (e.code === 'Space') { e.preventDefault(); fcFlipped = !fcFlipped; renderFlashcard(); }
+          else if (e.key === 'ArrowRight') { fcIdx++; fcFlipped = false; renderFlashcard(); }
+          else if (e.key === 'ArrowLeft') { fcIdx--; fcFlipped = false; renderFlashcard(); }
+          else if (e.key === '1') { const btn = $('#fc-weak'); if (btn) btn.click(); }
+          else if (e.key === '2') { const btn = $('#fc-known'); if (btn) btn.click(); }
+        }
+      });
+
+      /* =====================================================================
+         6 REAL-TIME OSCILLOSCOPE / PHYSICS INSTRUMENTS (Canvas 2D)
+         ===================================================================== */
+      function selectSim(id) {
+        state.activeSim = id;
+        save();
+        $$('#lab-switcher .inst-card').forEach(c => c.classList.toggle('active', c.dataset.sim === id));
+        $$('.sim-pane').forEach(p => p.classList.toggle('active', p.id === `sim-${id}`));
+        requestAnimationFrame(drawActiveSim);
+      }
+      $$('#lab-switcher .inst-card').forEach(c => c.addEventListener('click', () => selectSim(c.dataset.sim)));
+      $$('.js-go-ch').forEach(b => b.addEventListener('click', () => { state.activeCh = Number(b.dataset.ch); switchView('chapter'); }));
+
+      function prep(cv) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const r = cv.getBoundingClientRect();
+        const w = Math.max(260, Math.round(r.width)), h = Math.max(180, Math.round(r.height));
+        if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+        const ctx = cv.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-scope').trim();
+        ctx.fillRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+      const SC = { grid: 'rgba(148,163,184,0.14)', axis: 'rgba(203,213,225,0.45)', txt: '#94a3b8', cyan: '#38bdf8', green: '#34d399', amber: '#fbbf24', coral: '#fb7185' };
+
+      /* --- 1. Second-order Dynamic --- */
+      function drawDynamic() {
+        const z = parseFloat($('#sl-zeta').value), fn = parseFloat($('#sl-fn').value), f = parseFloat($('#sl-fsig').value);
+        $('#v-zeta').textContent = z.toFixed(3); $('#v-fn').textContent = `${fn} Hz`; $('#v-fsig').textContent = `${f} Hz`;
+        const u = f / fn;
+        const amp = 1 / Math.sqrt((1 - u * u) ** 2 + (2 * z * u) ** 2);
+        const os = z < 1 ? Math.exp(-Math.PI * z / Math.sqrt(1 - z * z)) * 100 : 0;
+        const zMsg = z < 0.55 ? '<span class="r">欠阻尼（剧烈振荡）</span>' : z <= 0.78 ? '<span class="g">最佳阻尼区（推荐）</span>' : '<span class="y">过阻尼（响应变慢）</span>';
+        const fMsg = fn / f >= 5 ? `<span class="g">fn/f = ${(fn/f).toFixed(1)} ≥ 5（PASS）</span>` : `<span class="r">fn/f = ${(fn/f).toFixed(2)} &lt; 5（失真/共振风险）</span>`;
+        $('#ro-dynamic').innerHTML = `STATUS: ${zMsg}<br/>OVERSHOOT σ%: <span class="c">${os.toFixed(1)}%</span> ｜ A(f/fn): <span class="y">${amp.toFixed(3)}</span><br/>BANDWIDTH: ${fMsg}`;
+
+        // Step
+        {
+          const { ctx, w, h } = prep($('#cv-step'));
+          const p = { l: 36, r: 14, t: 14, b: 24 }, pw = w - p.l - p.r, ph = h - p.t - p.b;
+          const tx = x => p.l + (x / 14) * pw, ty = y => p.t + ph - (y / 1.9) * ph;
+          ctx.strokeStyle = SC.grid; ctx.lineWidth = 1;
+          [0.5, 1, 1.5].forEach(g => { ctx.beginPath(); ctx.moveTo(p.l, ty(g)); ctx.lineTo(w - p.r, ty(g)); ctx.stroke(); });
+          ctx.setLineDash([5, 4]); ctx.strokeStyle = SC.green; ctx.beginPath(); ctx.moveTo(p.l, ty(1)); ctx.lineTo(w - p.r, ty(1)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = SC.axis; ctx.beginPath(); ctx.moveTo(p.l, p.t); ctx.lineTo(p.l, ty(0)); ctx.lineTo(w - p.r, ty(0)); ctx.stroke();
+          ctx.fillStyle = SC.txt; ctx.font = '11px monospace';
+          ctx.fillText('1.0', 8, ty(1) + 4); ctx.fillText('1.5', 8, ty(1.5) + 4); ctx.fillText('ωn·t', w - 42, h - 6);
+          ctx.strokeStyle = SC.cyan; ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let i = 0; i <= 240; i++) {
+            const t = (i / 240) * 14;
+            let y;
+            if (z < 0.999) { const wd = Math.sqrt(1 - z * z); y = 1 - (Math.exp(-z * t) / wd) * Math.sin(wd * t + Math.atan2(wd, z)); }
+            else if (z <= 1.001) { y = 1 - Math.exp(-t) * (1 + t); }
+            else { const sq = Math.sqrt(z * z - 1); y = 1 - ((z + sq) * Math.exp(-(z - sq) * t) - (z - sq) * Math.exp(-(z + sq) * t)) / (2 * sq); }
+            const px = tx(t), py = ty(Math.min(1.9, Math.max(0, y)));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        // Bode
+        {
+          const { ctx, w, h } = prep($('#cv-bode'));
+          const p = { l: 36, r: 14, t: 14, b: 24 }, pw = w - p.l - p.r, ph = h - p.t - p.b;
+          const tx = x => p.l + (x / 2.2) * pw, ty = y => p.t + ph - (y / 2.6) * ph;
+          ctx.strokeStyle = SC.grid;
+          [0.5, 1, 1.5, 2].forEach(g => { ctx.beginPath(); ctx.moveTo(p.l, ty(g)); ctx.lineTo(w - p.r, ty(g)); ctx.stroke(); });
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = SC.axis; ctx.beginPath(); ctx.moveTo(tx(1), p.t); ctx.lineTo(tx(1), ty(0)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = SC.axis; ctx.beginPath(); ctx.moveTo(p.l, p.t); ctx.lineTo(p.l, ty(0)); ctx.lineTo(w - p.r, ty(0)); ctx.stroke();
+          ctx.fillStyle = SC.txt; ctx.font = '11px monospace';
+          ctx.fillText('1.0', 8, ty(1) + 4); ctx.fillText('2.0', 8, ty(2) + 4); ctx.fillText('f/fn=1', tx(1) - 18, h - 6);
+          // 0.707 ref
+          ctx.strokeStyle = SC.green; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.5; ctx.beginPath();
+          for (let i = 0; i <= 200; i++) { const x = (i / 200) * 2.2; const a = 1 / Math.sqrt((1 - x * x) ** 2 + (1.414 * x) ** 2); if (i === 0) ctx.moveTo(tx(x), ty(a)); else ctx.lineTo(tx(x), ty(a)); }
+          ctx.stroke(); ctx.globalAlpha = 1;
+          // Active
+          ctx.strokeStyle = SC.amber; ctx.lineWidth = 2.4; ctx.beginPath();
+          for (let i = 0; i <= 220; i++) { const x = (i / 220) * 2.2; const a = Math.min(2.6, 1 / Math.sqrt((1 - x * x) ** 2 + (2 * z * x) ** 2)); if (i === 0) ctx.moveTo(tx(x), ty(a)); else ctx.lineTo(tx(x), ty(a)); }
+          ctx.stroke();
+          if (u <= 2.2) { ctx.fillStyle = SC.coral; ctx.beginPath(); ctx.arc(tx(u), ty(Math.min(2.6, amp)), 5.5, 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+      $('#sl-zeta').addEventListener('input', drawDynamic);
+      $('#sl-fn').addEventListener('input', drawDynamic);
+      $('#sl-fsig').addEventListener('input', drawDynamic);
+      $$('[data-zeta]').forEach(b => b.addEventListener('click', () => { $('#sl-zeta').value = b.dataset.zeta; drawDynamic(); }));
+
+      /* --- 2. Wheatstone Bridge + Live Circuit Schematic --- */
+      let bMode = 'full', bK = 2;
+      function drawBridge() {
+        const U = parseFloat($('#sl-bu').value), drP = parseFloat($('#sl-bdr').value), dr = drP / 100;
+        $('#v-bu').textContent = `${U.toFixed(1)} V`; $('#v-bdr').textContent = `${drP.toFixed(1)}%`;
+        const bNames = { quarter: '单臂电桥 1×', half: '半桥差动 2×', full: '全桥差动 4×' };
+        $('#v-bmode').textContent = bNames[bMode]; $('#v-bk').textContent = bK === 2 ? '金属 K=2' : '半导体 K=120';
+
+        const u1e = U * dr / (4 + 2 * dr), u1l = U * dr / 4, u2 = U * dr / 2, u4 = U * dr;
+        const err = (1 - u1e / u1l) * 100;
+        $('#ro-bridge').innerHTML =
+          `STRAIN ε: <span class="c">${Math.round((dr / bK) * 1e6)} με</span><br/>` +
+          `1× 单臂: ${(u1e*1000).toFixed(1)} mV (误差 <span class="r">−${err.toFixed(2)}%</span>)<br/>` +
+          `2× 半桥: <span class="y">${(u2*1000).toFixed(1)} mV</span> ｜ 4× 全桥: <span class="g">${(u4*1000).toFixed(1)} mV</span><br/>` +
+          `TEMP COMP: ${bMode === 'quarter' ? '<span class="r">NONE（需补片）</span>' : '<span class="g">AUTO COMP ✓</span>'}`;
+
+        // 2A: Live Diamond Schematic
+        {
+          const { ctx, w, h } = prep($('#cv-bschem'));
+          const cx = w / 2, cy = h / 2, rx = Math.min(w * 0.32, 105), ry = Math.min(h * 0.35, 86);
+          const top = [cx, cy - ry], bot = [cx, cy + ry], lft = [cx - rx, cy], rgt = [cx + rx, cy];
+          const arms = [
+            { a: top, b: lft, lbl: bMode === 'quarter' || bMode === 'half' || bMode === 'full' ? 'R1 +ΔR' : 'R1', st: 'plus' },
+            { a: top, b: rgt, lbl: bMode === 'half' || bMode === 'full' ? 'R2 −ΔR' : 'R2', st: bMode === 'quarter' ? 'fix' : 'minus' },
+            { a: rgt, b: bot, lbl: bMode === 'full' ? 'R3 +ΔR' : 'R3', st: bMode === 'full' ? 'plus' : 'fix' },
+            { a: lft, b: bot, lbl: bMode === 'full' ? 'R4 −ΔR' : 'R4', st: bMode === 'full' ? 'minus' : 'fix' },
+          ];
+          // Output voltmeter line
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = SC.green; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(lft[0], lft[1]); ctx.lineTo(rgt[0], rgt[1]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = SC.green; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = SC.green; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('Uo', cx, cy + 4);
+
+          arms.forEach(arm => {
+            const col = arm.st === 'plus' ? SC.coral : arm.st === 'minus' ? SC.cyan : '#64748b';
+            ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(arm.a[0], arm.a[1]); ctx.lineTo(arm.b[0], arm.b[1]); ctx.stroke();
+            const mx = (arm.a[0] + arm.b[0]) / 2, my = (arm.a[1] + arm.b[1]) / 2;
+            const ox = mx < cx ? -28 : 28, oy = my < cy ? -10 : 14;
+            ctx.fillStyle = col; ctx.font = 'bold 11.5px monospace';
+            ctx.fillText(arm.lbl, mx + ox, my + oy);
+          });
+          // Supply nodes
+          ctx.fillStyle = SC.amber; ctx.font = 'bold 12px monospace';
+          ctx.fillText(`+U (${U.toFixed(1)}V)`, top[0], top[1] - 10);
+          ctx.fillText('GND', bot[0], bot[1] + 18);
+          [top, bot, lft, rgt].forEach(pt => { ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(pt[0], pt[1], 4, 0, Math.PI * 2); ctx.fill(); });
+        }
+        // 2B: Curves
+        {
+          const { ctx, w, h } = prep($('#cv-bridge'));
+          const p = { l: 42, r: 16, t: 16, b: 26 }, pw = w - p.l - p.r, ph = h - p.t - p.b;
+          const xM = 0.30, yM = U * xM * 1.08;
+          const tx = x => p.l + (x / xM) * pw, ty = y => p.t + ph - (y / yM) * ph;
+          ctx.strokeStyle = SC.grid;
+          for (let i = 1; i <= 4; i++) { const y = yM * i / 4; ctx.beginPath(); ctx.moveTo(p.l, ty(y)); ctx.lineTo(w - p.r, ty(y)); ctx.stroke(); }
+          ctx.strokeStyle = SC.axis; ctx.beginPath(); ctx.moveTo(p.l, p.t); ctx.lineTo(p.l, ty(0)); ctx.lineTo(w - p.r, ty(0)); ctx.stroke();
+          ctx.fillStyle = SC.txt; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+          ctx.fillText(yM.toFixed(1) + 'V', 4, p.t + 8); ctx.fillText('0', 22, ty(0) + 4); ctx.fillText('30%', w - 34, h - 6);
+          const plot = (fn, col, lw, dash) => {
+            ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            for (let i = 0; i <= 100; i++) { const x = (i / 100) * xM; if (i === 0) ctx.moveTo(tx(x), ty(fn(x))); else ctx.lineTo(tx(x), ty(fn(x))); }
+            ctx.stroke(); ctx.restore();
+          };
+          plot(x => U * x, SC.green, bMode === 'full' ? 3 : 1.5);
+          plot(x => U * x / 2, SC.cyan, bMode === 'half' ? 3 : 1.5);
+          plot(x => U * x / 4, SC.amber, 1.3, true);
+          plot(x => U * x / (4 + 2 * x), SC.coral, bMode === 'quarter' ? 3 : 1.6);
+          const ay = bMode === 'full' ? u4 : bMode === 'half' ? u2 : u1e;
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx(dr), ty(ay), 5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      $('#sl-bu').addEventListener('input', drawBridge);
+      $('#sl-bdr').addEventListener('input', drawBridge);
+      $$('[data-bmode]').forEach(b => b.addEventListener('click', () => { bMode = b.dataset.bmode; $$('[data-bmode]').forEach(x => x.classList.toggle('active', x.dataset.bmode === bMode)); drawBridge(); }));
+      $$('[data-bk]').forEach(b => b.addEventListener('click', () => { bK = Number(b.dataset.bk); $$('[data-bk]').forEach(x => x.classList.toggle('active', Number(x.dataset.bk) === bK)); drawBridge(); }));
+
+      /* --- 3. Differential Gap + Mechanical Visualizer --- */
+      let dMode = 'cap';
+      function drawDiff() {
+        const pct = parseFloat($('#sl-dx').value), x = pct / 100;
+        const mNames = { ind: '变间隙自感', cap: '变极距电容', opamp: '电容运放电路' };
+        $('#v-dmode').textContent = mNames[dMode]; $('#v-dx').textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+        const sV = x / (1 - x), dV = (2 * x) / (1 - x * x);
+        const sErr = x === 0 ? 0 : Math.abs((sV - x) / x) * 100;
+        const dErr = x === 0 ? 0 : Math.abs((dV - 2 * x) / (2 * x)) * 100;
+
+        if (dMode === 'opamp') {
+          $('#ro-diff').innerHTML = `MODEL: Uo = −Ui·Ci·d/(εA)<br/>OUTPUT: <span class="g">${(x*100).toFixed(1)}%</span><br/>NONLINEARITY: <span class="g">0.00%（原理完全线性）</span>`;
+        } else {
+          $('#ro-diff').innerHTML = `SINGLE: ${(sV*100).toFixed(1)}% (ERR <span class="r">${sErr.toFixed(1)}%</span>)<br/>DIFF (2×): <span class="g">${(dV*100).toFixed(1)}%</span> (ERR <span class="g">${dErr.toFixed(1)}%</span>)<br/>BENEFIT: 灵敏度 ×2 · 偶次项抵消 · 温补`;
+        }
+
+        // 3A: Moving armature / capacitor plate diagram
+        {
+          const { ctx, w, h } = prep($('#cv-dmech'));
+          const cy = h / 2, plateW = 14, plateH = 110, span = Math.min(w * 0.34, 110);
+          const lx = w / 2 - span, rx = w / 2 + span, mx = w / 2 + x * (span - 24);
+          // Fixed plates
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(lx - plateW / 2, cy - plateH / 2, plateW, plateH);
+          ctx.fillRect(rx - plateW / 2, cy - plateH / 2, plateW, plateH);
+          // Moving center plate
+          ctx.fillStyle = dMode === 'opamp' ? SC.cyan : SC.green;
+          ctx.fillRect(mx - plateW / 2, cy - plateH / 2 - 12, plateW, plateH + 24);
+          // Gap arrows
+          ctx.strokeStyle = SC.amber; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(lx + plateW / 2, cy); ctx.lineTo(mx - plateW / 2, cy); ctx.stroke();
+          ctx.strokeStyle = SC.coral;
+          ctx.beginPath(); ctx.moveTo(mx + plateW / 2, cy); ctx.lineTo(rx - plateW / 2, cy); ctx.stroke();
+          ctx.font = '12px monospace'; ctx.textAlign = 'center';
+          ctx.fillStyle = SC.amber; ctx.fillText(`d1=${(1+x).toFixed(2)}d0`, (lx + mx) / 2, cy - 10);
+          ctx.fillStyle = SC.coral; ctx.fillText(`d2=${(1-x).toFixed(2)}d0`, (mx + rx) / 2, cy - 10);
+          ctx.fillStyle = SC.txt;
+          ctx.fillText('定极板/铁芯1', lx, cy + plateH / 2 + 22);
+          ctx.fillText('动极板/衔铁', mx, cy - plateH / 2 - 20);
+          ctx.fillText('定极板/铁芯2', rx, cy + plateH / 2 + 22);
+        }
+        // 3B: Transfer curves
+        {
+          const { ctx, w, h } = prep($('#cv-diff'));
+          const p = { l: 40, r: 16, t: 16, b: 24 }, pw = w - p.l - p.r, ph = h - p.t - p.b;
+          const tx = v => p.l + ((v + 0.48) / 0.96) * pw, ty = v => p.t + ph - ((v + 1.25) / 2.5) * ph;
+          ctx.strokeStyle = SC.grid;
+          [-1, -0.5, 0.5, 1].forEach(g => { ctx.beginPath(); ctx.moveTo(p.l, ty(g)); ctx.lineTo(w - p.r, ty(g)); ctx.stroke(); });
+          ctx.strokeStyle = SC.axis;
+          ctx.beginPath(); ctx.moveTo(p.l, ty(0)); ctx.lineTo(w - p.r, ty(0)); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tx(0), p.t); ctx.lineTo(tx(0), h - p.b); ctx.stroke();
+          const drawF = (fn, col, lw, dash) => {
+            ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+              const vx = -0.48 + (i / 120) * 0.96, vy = Math.max(-1.25, Math.min(1.25, fn(vx)));
+              if (i === 0) ctx.moveTo(tx(vx), ty(vy)); else ctx.lineTo(tx(vx), ty(vy));
+            }
+            ctx.stroke(); ctx.restore();
+          };
+          if (dMode === 'opamp') {
+            drawF(v => v / (1 - v), SC.coral, 1.5, true);
+            drawF(v => v, SC.cyan, 2.8);
+            ctx.fillStyle = SC.cyan; ctx.beginPath(); ctx.arc(tx(x), ty(x), 5.5, 0, Math.PI * 2); ctx.fill();
+          } else {
+            drawF(v => 2 * v, SC.txt, 1.2, true);
+            drawF(v => v / (1 - v), SC.coral, 2.2);
+            drawF(v => (2 * v) / (1 - v * v), SC.green, 2.8);
+            ctx.fillStyle = SC.coral; ctx.beginPath(); ctx.arc(tx(x), ty(Math.max(-1.25, Math.min(1.25, sV))), 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = SC.green; ctx.beginPath(); ctx.arc(tx(x), ty(Math.max(-1.25, Math.min(1.25, dV))), 5.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+      $('#sl-dx').addEventListener('input', drawDiff);
+      $$('[data-dmode]').forEach(b => b.addEventListener('click', () => { dMode = b.dataset.dmode; $$('[data-dmode]').forEach(x => x.classList.toggle('active', x.dataset.dmode === dMode)); drawDiff(); }));
+
+      /* --- 4. Piezoelectric Charge Leakage & Amplifier Comparison (NEW!) --- */
+      let pForce = 'step';
+      function drawPiezo() {
+        const len = parseFloat($('#sl-pcable').value); // meters, 100 pF/m
+        const tau = parseFloat($('#sl-ptau').value);
+        const Ca = 300, Cc = len * 100, Ci = 100;
+        const voltGain = Ca / (Ca + Cc + Ci); // attenuation due to cable capacitance!
+        $('#v-pforce').textContent = pForce === 'step' ? '恒定静态阶跃力' : '动态正弦振动力';
+        $('#v-pcable').textContent = `${len} m (${Cc} pF)`;
+        $('#v-ptau').textContent = `${tau.toFixed(1)} s`;
+
+        $('#ro-piezo').innerHTML =
+          `CABLE ATTENUATION (电压放大器): <span class="r">${(voltGain * 100).toFixed(1)}%</span>（拉长电缆灵敏度骤降！）<br/>` +
+          `CHARGE AMP (Uo = −q/Cf): <span class="g">100.0% 恒定（与电缆长度无关）</span><br/>` +
+          `CONCLUSION: ${pForce === 'step' ? '<span class="y">静态阶跃力经 τ 放电后归零 → 压电不能测静态量！</span>' : '<span class="g">动态交变力持续产生电荷 → 压电传感器专测动态振动/冲击！</span>'}`;
+
+        const { ctx, w, h } = prep($('#cv-piezo'));
+        const p = { l: 42, r: 18, t: 18, b: 28 }, pw = w - p.l - p.r, ph = h - p.t - p.b;
+        const tMax = 6.0;
+        const tx = t => p.l + (t / tMax) * pw;
+        const ty = v => p.t + ph / 2 - (v / 1.35) * (ph / 2);
+
+        ctx.strokeStyle = SC.grid;
+        [-1, -0.5, 0.5, 1].forEach(g => { ctx.beginPath(); ctx.moveTo(p.l, ty(g)); ctx.lineTo(w - p.r, ty(g)); ctx.stroke(); });
+        ctx.strokeStyle = SC.axis;
+        ctx.beginPath(); ctx.moveTo(p.l, ty(0)); ctx.lineTo(w - p.r, ty(0)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(p.l, p.t); ctx.lineTo(p.l, h - p.b); ctx.stroke();
+        ctx.fillStyle = SC.txt; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+        ctx.fillText('+1.0', 6, ty(1) + 4); ctx.fillText('0', 22, ty(0) + 4); ctx.fillText('-1.0', 6, ty(-1) + 4); ctx.fillText('t (s)', w - 42, h - 8);
+
+        const drawWave = (fn, col, lw, dash) => {
+          ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= 260; i++) {
+            const t = (i / 260) * tMax;
+            const px = tx(t), py = ty(fn(t));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.restore();
+        };
+
+        if (pForce === 'step') {
+          drawWave(t => t >= 0.6 ? 1.0 : 0, SC.txt, 1.6, true);
+          // Charge amp has much larger time constant (e.g. 3.5*tau), still decays eventually for DC!
+          drawWave(t => t >= 0.6 ? Math.exp(-(t - 0.6) / (tau * 3.0)) : 0, SC.green, 2.6);
+          // Voltage amp attenuated by cable capacitance AND faster leak
+          drawWave(t => t >= 0.6 ? voltGain * Math.exp(-(t - 0.6) / tau) : 0, SC.amber, 2.4);
+        } else {
+          const w0 = 2 * Math.PI * 1.2;
+          const hpCharge = (w0 * tau * 3) / Math.sqrt(1 + (w0 * tau * 3) ** 2);
+          const hpVolt = (w0 * tau) / Math.sqrt(1 + (w0 * tau) ** 2);
+          drawWave(t => Math.sin(w0 * t), SC.txt, 1.4, true);
+          drawWave(t => hpCharge * Math.sin(w0 * t), SC.green, 2.6);
+          drawWave(t => voltGain * hpVolt * Math.sin(w0 * t), SC.amber, 2.4);
+        }
+      }
+      $('#sl-pcable').addEventListener('input', drawPiezo);
+      $('#sl-ptau').addEventListener('input', drawPiezo);
+      $$('[data-pforce]').forEach(b => b.addEventListener('click', () => { pForce = b.dataset.pforce; $$('[data-pforce]').forEach(x => x.classList.toggle('active', x.dataset.pforce === pForce)); drawPiezo(); }));
+
+      /* --- 5. Hall Effect Carrier Deflection (NEW!) --- */
+      let hMat = 'semi', hallAnim = 0;
+      function drawHall() {
+        const I = parseFloat($('#sl-hi').value); // mA
+        const B = parseFloat($('#sl-hb').value); // T
+        const d = parseFloat($('#sl-hd').value); // mm
+        $('#v-hi').textContent = `${I.toFixed(1)} mA`;
+        $('#v-hb').textContent = `${B >= 0 ? '+' : ''}${B.toFixed(2)} T`;
+        $('#v-hd').textContent = `${d.toFixed(2)} mm`;
+        $('#v-hmat').textContent = hMat === 'semi' ? 'N型半导体' : '金属铜';
+
+        // KH (V / (A·T)) typical: InAs d=0.2mm -> ~300 V/(A·T), Cu d=0.2mm -> ~0.0003 V/(A·T)
+        const baseRH = hMat === 'semi' ? 6e-2 : 5.5e-11; // m³/C
+        const KH = baseRH / (d * 1e-3); // V/(A·T)
+        const UH_mV = KH * (I * 1e-3) * B * 1000;
+        const uhTxt = Math.abs(UH_mV) >= 0.01 ? `${UH_mV >= 0 ? '+' : ''}${UH_mV.toFixed(2)} mV` : `${(UH_mV * 1e6).toFixed(2)} nV（微弱到几乎不可测！）`;
+
+        $('#ro-hall').innerHTML =
+          `MATERIAL: ${hMat === 'semi' ? '<span class="g">N型半导体（低 n，高 RH）</span>' : '<span class="r">金属铜（极高 n，RH 极小）</span>'}<br/>` +
+          `SENSITIVITY KH = 1/(ned): <span class="c">${hMat === 'semi' ? KH.toFixed(1) : KH.toExponential(2)} V/(A·T)</span><br/>` +
+          `HALL VOLTAGE UH = KH·I·B: <span class="${Math.abs(UH_mV) >= 1 ? 'g' : 'r'}">${uhTxt}</span>`;
+
+        const { ctx, w, h } = prep($('#cv-hall'));
+        const padX = 56, padY = 58, sw = w - padX * 2, sh = h - padY * 2;
+
+        // Magnetic field symbols (× into page for +B, · out of page for -B)
+        const bMag = Math.abs(B);
+        if (bMag > 0.02) {
+          ctx.strokeStyle = 'rgba(56,189,248,0.28)'; ctx.fillStyle = 'rgba(56,189,248,0.38)';
+          for (let gx = padX + 26; gx < w - padX - 10; gx += 48) {
+            for (let gy = padY + 24; gy < h - padY - 10; gy += 44) {
+              ctx.beginPath(); ctx.arc(gx, gy, 8, 0, Math.PI * 2); ctx.stroke();
+              if (B > 0) {
+                ctx.beginPath(); ctx.moveTo(gx - 4, gy - 4); ctx.lineTo(gx + 4, gy + 4); ctx.moveTo(gx + 4, gy - 4); ctx.lineTo(gx - 4, gy + 4); ctx.stroke();
+              } else {
+                ctx.beginPath(); ctx.arc(gx, gy, 2.5, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
+        }
+
+        // Semiconductor slab
+        ctx.strokeStyle = SC.cyan; ctx.lineWidth = 2;
+        ctx.strokeRect(padX, padY, sw, sh);
+
+        // Current electrodes (Left/Right)
+        ctx.fillStyle = SC.amber; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(`I = ${I.toFixed(1)}mA →`, padX + 52, padY - 12);
+        ctx.fillText(B >= 0 ? 'B ⊗ (垂直向里)' : 'B ⊙ (垂直向外)', w - padX - 66, padY - 12);
+
+        // Deflected electron streamlines (electrons drift RIGHT->LEFT for current LEFT->RIGHT; Lorentz deflects toward one edge!)
+        const deflect = (hMat === 'semi' ? 1 : 0.04) * B * (sh * 0.36);
+        ctx.strokeStyle = SC.green; ctx.lineWidth = 1.6;
+        for (let r = 0; r < 5; r++) {
+          const y0 = padY + sh * (0.2 + r * 0.15);
+          ctx.beginPath();
+          for (let i = 0; i <= 40; i++) {
+            const frac = i / 40;
+            const px = padX + sw * (1 - frac);
+            const py = Math.max(padY + 10, Math.min(padY + sh - 10, y0 - deflect * Math.sin(frac * Math.PI * 0.65)));
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Accumulated charges on top & bottom edges
+        if (bMag > 0.03 && hMat === 'semi') {
+          const count = Math.max(2, Math.round(bMag * 8));
+          const topNeg = B > 0;
+          for (let i = 0; i < count; i++) {
+            const cx = padX + ((i + 0.5) / count) * sw;
+            ctx.font = 'bold 15px monospace';
+            ctx.fillStyle = topNeg ? SC.cyan : SC.coral;
+            ctx.fillText(topNeg ? '−' : '+', cx, padY + 16);
+            ctx.fillStyle = topNeg ? SC.coral : SC.cyan;
+            ctx.fillText(topNeg ? '+' : '−', cx, padY + sh - 6);
+          }
+        }
+
+        // Hall voltage readout pins
+        ctx.fillStyle = SC.txt; ctx.font = 'bold 12px monospace';
+        ctx.fillText(`霍尔电极 A  |  UH = ${Math.abs(UH_mV) >= 0.01 ? UH_mV.toFixed(2) + ' mV' : '≈ 0 mV'}  |  霍尔电极 B`, w / 2, h - 18);
+      }
+      $('#sl-hi').addEventListener('input', drawHall);
+      $('#sl-hb').addEventListener('input', drawHall);
+      $('#sl-hd').addEventListener('input', drawHall);
+      $$('[data-hmat]').forEach(b => b.addEventListener('click', () => { hMat = b.dataset.hmat; $$('[data-hmat]').forEach(x => x.classList.toggle('active', x.dataset.hmat === hMat)); drawHall(); }));
+
+      /* --- 6. Eddy Current & Moire --- */
+      let eMat = 'cu';
+      const EMATS = { cu: { n: '紫铜', r: 1.72e-8, u: 1 }, al: { n: '铝板', r: 2.82e-8, u: 1 }, steel: { n: '45号钢', r: 1.8e-7, u: 100 } };
+      function drawEddyMoire() {
+        // 6A: Eddy
+        const s = parseFloat($('#sl-efreq').value);
+        const f = 500 * Math.pow(10000, s / 100);
+        const m = EMATS[eMat];
+        const hMm = Math.sqrt(m.r / (Math.PI * 4 * Math.PI * 1e-7 * m.u * f)) * 1000;
+        const fTxt = f >= 1e6 ? `${(f/1e6).toFixed(2)} MHz` : f >= 1e3 ? `${(f/1e3).toFixed(1)} kHz` : `${Math.round(f)} Hz`;
+        $('#v-efreq').textContent = fTxt;
+        $('#ro-eddy').innerHTML = `DEPTH h: <span class="c">${hMm < 0.1 ? hMm.toFixed(3) : hMm.toFixed(2)} mm</span> (${m.n})<br/>MODE: ${hMm < 0.35 ? '<span class="g">高频反射式（位移 / 振动 / 探伤）</span>' : '<span class="y">低频透射式（金属板材测厚）</span>'}`;
+
+        {
+          const { ctx, w, h } = prep($('#cv-eddy'));
+          const top = 66, ph = h - 86;
+          ctx.fillStyle = SC.cyan; ctx.fillRect(w * 0.35, 14, w * 0.30, 28);
+          ctx.fillStyle = '#090d16'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('激励探头线圈', w / 2, 32);
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(22, top, w - 44, ph);
+          ctx.strokeStyle = SC.axis; ctx.strokeRect(22, top, w - 44, ph);
+          const pxD = Math.min(ph, (hMm / 4.0) * ph);
+          const g = ctx.createLinearGradient(0, top, 0, top + Math.max(8, pxD * 1.35));
+          g.addColorStop(0, 'rgba(251,113,133,0.78)'); g.addColorStop(0.7, 'rgba(251,113,133,0.22)'); g.addColorStop(1, 'rgba(251,113,133,0)');
+          ctx.fillStyle = g; ctx.fillRect(23, top + 1, w - 46, Math.min(ph - 2, Math.max(8, pxD * 1.35)));
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = SC.coral; ctx.beginPath(); ctx.moveTo(22, top + pxD); ctx.lineTo(w - 22, top + pxD); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = SC.coral; ctx.textAlign = 'right'; ctx.font = 'bold 12px monospace';
+          ctx.fillText(`h = ${hMm.toFixed(2)} mm / 4.0 mm`, w - 28, Math.min(top + ph - 8, top + pxD + 14));
+        }
+
+        // 6B: Moire
+        const deg = parseFloat($('#sl-mtheta').value), sx = parseFloat($('#sl-mx').value);
+        const rad = deg * Math.PI / 180, mag = 1 / rad;
+        $('#v-mtheta').textContent = `${deg.toFixed(1)}°`; $('#v-mx').textContent = `${sx.toFixed(2)} W`;
+        $('#ro-moire').innerHTML = `OPTICAL GAIN 1/θ: <span class="g">${mag.toFixed(1)}×</span> ｜ FRINGE SPACING B = <span class="c">${mag.toFixed(1)} W</span><br/>微移 1 栅距 W → 莫尔条纹大幅平移 1 整条间距 B！`;
+
+        {
+          const { ctx, w, h } = prep($('#cv-moire'));
+          const W = 8;
+          ctx.fillStyle = '#e2e8f0'; ctx.globalAlpha = 0.55;
+          const ox = (sx * W) % W;
+          for (let x = -W + ox; x < w + W; x += W) ctx.fillRect(x, 0, W * 0.5, h);
+          ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(rad);
+          const diag = Math.hypot(w, h);
+          for (let x = -diag; x < diag; x += W) ctx.fillRect(x, -diag, W * 0.5, diag * 2);
+          ctx.restore(); ctx.globalAlpha = 1;
+          const Bpx = W / rad;
+          if (Bpx < h * 0.9) {
+            const xm = w - 24, y0 = h / 2 - Bpx / 2;
+            ctx.strokeStyle = SC.coral; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(xm, y0); ctx.lineTo(xm, y0 + Bpx); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(xm - 6, y0); ctx.lineTo(xm + 6, y0); ctx.moveTo(xm - 6, y0 + Bpx); ctx.lineTo(xm + 6, y0 + Bpx); ctx.stroke();
+            ctx.fillStyle = SC.coral; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'right'; ctx.fillText('B', xm - 10, h / 2 + 4);
+          }
+        }
+      }
+      $('#sl-efreq').addEventListener('input', drawEddyMoire);
+      $('#sl-mtheta').addEventListener('input', drawEddyMoire);
+      $('#sl-mx').addEventListener('input', drawEddyMoire);
+      $$('[data-emat]').forEach(b => b.addEventListener('click', () => { eMat = b.dataset.emat; $$('[data-emat]').forEach(x => x.classList.toggle('active', x.dataset.emat === eMat)); drawEddyMoire(); }));
+
+      function drawActiveSim() {
+        if (state.view !== 'lab') return;
+        const map = { dynamic: drawDynamic, bridge: drawBridge, diff: drawDiff, piezo: drawPiezo, hall: drawHall, 'eddy-moire': drawEddyMoire };
+        if (map[state.activeSim]) map[state.activeSim]();
+      }
+      window.addEventListener('resize', drawActiveSim);
+
+      /* ===== Init ===== */
+      applyTheme(state.theme);
+      applyCloze(state.cloze);
+      selectSim(state.activeSim);
+      switchView(state.view);
+    })();
+  </script>
+</body>
+</html>
